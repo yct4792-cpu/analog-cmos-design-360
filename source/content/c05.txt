@@ -1,0 +1,243 @@
+=== opspec op | Op amp specifications | 运放指标
+> Choose an amplifier by writing down what the closed loop must do, then translate that into open-loop numbers. || 选运放要先写清闭环要做到什么，再换算成开环指标。
+| Spec ^^ 指标 | Set by ^^ 由何决定 | Derived from ^^ 从何推出 |
+| DC gain ^^ 直流增益 | g_{m}r_{o} per stage ^^ 每级 g_{m}r_{o} | Gain accuracy: A ≥ 1/(β·ε) ^^ 精度要求 |
+| GBW ^^ 增益带宽积 | g_{m1}/C | Settling time ^^ 建立时间 |
+| Phase margin ^^ 相位裕度 | Non-dominant poles ^^ 非主极点 | Overshoot limit ^^ 过冲限制 |
+| Slew rate ^^ 压摆率 | I/C | Full-power bandwidth ^^ 满功率带宽 |
+| Input range ^^ 输入范围 | Input pair and tail ^^ 输入对与尾管 | Signal common mode ^^ 信号共模 |
+| Output swing ^^ 输出摆幅 | Stacked V_{ov} ^^ 堆叠过驱动 | Supply and signal size ^^ 电源与信号幅度 |
+| Noise ^^ 噪声 | Input g_{m}, C ^^ 输入 g_{m} 与电容 | Signal-to-noise target ^^ 信噪比目标 |
+| Offset ^^ 失调 | Matching area ^^ 匹配面积 | Accuracy ^^ 精度 |
+| PSRR, CMRR | Symmetry, cascodes ^^ 对称、级联 | Supply environment ^^ 电源环境 |
+| Power ^^ 功耗 | Sum of currents ^^ 电流总和 | Budget ^^ 预算 |
+## Worked translation || 换算示例 [2]
+Need: closed-loop gain 4, settle to 0.05 % in 20 ns into 2 pF. Loop accuracy needs A ≥ 1/(0.25×0.0005) = 8000, or 78 dB. Settling needs about 7.6 time constants, τ = 2.6 ns, so β·GBW = 61 MHz and GBW ≈ 245 MHz. || 要求：闭环增益 4，2 pF 负载 20 ns 建立到 0.05 %。精度要求 A≥8000（78 dB）；建立约需 7.6 个时间常数，τ=2.6 ns，β·GBW=61 MHz，GBW≈245 MHz。
+rel onestage pick a topology || 选拓扑
+ref razavi allen
+=== onestage op | One-stage op amps | 单级运放
+> One high-impedance node means easy stability; gain then has to come from cascoding. || 只有一个高阻节点，稳定容易；增益只能靠级联。
+@ sch telescopic~Telescopic cascode op amp~套筒式共源共栅运放
+| Topology ^^ 拓扑 | Gain ^^ 增益 | Swing ^^ 摆幅 | Speed ^^ 速度 | Power ^^ 功耗 |
+| Five-transistor OTA ^^ 五管 OTA | Low ^^ 低 | Medium ^^ 中 | High ^^ 高 | Low ^^ 低 |
+| Telescopic ^^ 套筒式 | High ^^ 高 | Low ^^ 低 | Highest ^^ 最高 | Low ^^ 低 |
+| Folded cascode ^^ 折叠式 | High ^^ 高 | Medium ^^ 中 | High ^^ 高 | Medium ^^ 中 |
+| Current-mirror OTA ^^ 电流镜 OTA | Medium ^^ 中 | High ^^ 高 | Medium ^^ 中 | Medium ^^ 中 |
+| Two-stage ^^ 两级 | High ^^ 高 | Highest ^^ 最高 | Medium ^^ 中 | Medium ^^ 中 |
+| Gain-boosted ^^ 增益自举 | Very high ^^ 很高 | As core ^^ 同主结构 | High ^^ 高 | Higher ^^ 更高 |
+The telescopic op amp cannot easily be connected in unity gain because its input and output ranges barely overlap. || 套筒式运放输入输出范围几乎不重叠，难以接成单位增益。
+@ yt OqxAkdOsgCg~Folded cascode used as an auxiliary amplifier~Analog & Mixed VLSI Design
+@ yt T4mA0tKfm9Y~CAID Lecture 16: Cascode configurations~Lecture video
+rel folded folded cascode in detail || 折叠级联详解
+rel twostage two-stage || 两级
+ref razavi
+=== twostage op | Two-stage op amp | 两级运放
+> First stage for gain, second for swing and more gain. The classic general-purpose amplifier. || 第一级出增益，第二级出摆幅兼增益。最经典的通用放大器。
+@ sch twostage~Two-stage op amp~两级运放
+@ opamplab
+$ A_{0} = g_{m1}(r_{o2}∥r_{o4})·g_{m6}(r_{o6}∥r_{o7}) || Typically 60 to 90 dB in mature processes. || 成熟工艺下典型 60 到 90 dB。
+## Systematic offset || 系统失调 [3]
+The second-stage device must want the same current as its load when the first stage is balanced. || 第一级平衡时，第二级管子所需电流必须与其负载一致：
+$ \f{(W/L)_{6}}{(W/L)_{4}} = 2\f{(W/L)_{7}}{(W/L)_{5}} || Otherwise a built-in input offset appears. || 否则会出现固有的输入失调。
+## Design order || 设计顺序 [2]
+1. C_{c} from noise and C_{L} (start at 0.3 to 0.5 C_{L}). || 由噪声与 C_{L} 定 C_{c}（从 0.3 到 0.5 C_{L} 起）。
+2. g_{m1} from GBW. || 由 GBW 定 g_{m1}。
+3. Tail current from slew rate. || 由压摆率定尾电流。
+4. g_{m6} from the second pole. || 由第二极点定 g_{m6}。
+5. Mirror devices for common-mode range and systematic offset. || 按共模范围和系统失调定镜像管。
+@ yt F--UfbYY6QU~Lecture 19 (pt. 1): Two-stage Miller compensated OTA design example~Lecture video
+@ yt k_BREAp08PA~ECE 3110 Lecture 17: Op amp compensation, two stage Miller~Lecture video
+@ yt gSXaZf4bMoY~2 Stage Operational Amplifier and Miller Compensation~Lecture video
+rel opdesign1 numbers worked out || 带数值的设计
+rel miller compensation || 补偿
+ref allen razavi
+=== folded op | Folded-cascode op amp | 折叠共源共栅运放
+> High gain with a wide input range: the workhorse of switched-capacitor circuits. || 高增益加宽输入范围：开关电容电路的主力。
+@ sch folded~Folded-cascode OTA~折叠共源共栅 OTA
+$ A_{0} ≈ g_{m1}\{[g_{m}r_{o}(r_{o}∥r_{o1})]_{P} ∥ [g_{m}r_{o}^{2}]_{N}\} || Output resistance of the two cascoded sides in parallel. || 两侧级联输出电阻并联。
+$ GBW = \f{g_{m1}}{2πC_{L}},   SR = \f{I_{tail}}{C_{L}} || Load compensated. Make each cascode branch carry at least the tail current or slew becomes lopsided. || 负载补偿；每个级联支路电流至少要等于尾电流，否则压摆不对称。
++ Input common mode can include one rail; unity gain possible || 输入共模可含一侧电源轨、可单位增益
+~ Extra current, extra noise sources, folding-node pole || 额外电流、更多噪声源、折叠节点极点
+@ yt fFjb_4N87bM~Analog VLSI Design Lecture 41.1: Design of the folded cascode opamp~Lecture video
+@ yt gYsAxFta8OM~ECE 3110 Lecture 14: Folded cascode and two stage op amp~Lecture video
+@ yt Dx5am9rBc58~Noise in a Folded Cascode Op Amp~Analog & Mixed VLSI Design
+rel opdesign2 design example || 设计实例
+rel r2r rail-to-rail input built on it || 在其上构建轨到轨输入
+ref razavi allen
+=== gainboost op | Gain boosting | 增益自举
+> A small helper amplifier holds the cascode's source still, multiplying output resistance without stacking more devices. || 一个小辅助放大器钳住共栅管源极，不增加堆叠就让输出电阻再乘一倍增益。
+@ sch boost~Regulated cascode~调节型共源共栅
+$ R_{out} ≈ A_{aux}g_{m2}r_{o2}r_{o1} || Gain of the helper multiplies the cascode. || 辅助放大器增益直接乘进来。
+## Care points || 注意事项 [3]
+- The helper loop needs its own stability margin. || 辅助环路需要自己的稳定裕度。
+- Its bandwidth creates a pole–zero doublet; place its unity-gain frequency between the main GBW·β and the second pole. || 其带宽产生零极点对；辅助环单位增益频率应在主环 β·GBW 与第二极点之间。
+- Helpers can be simple common-source or folded stages. || 辅助放大器可用简单共源或折叠级。
+@ yt fOhK1QW4D1w~High Gain Folded Cascode Op Amp~Analog & Mixed VLSI Design
+rel pm doublets and settling || 零极点对与建立
+ref bult razavi
+=== fdiff op | Fully differential amplifiers | 全差分放大器
+> Two outputs moving in opposite directions double the swing and cancel common disturbances. || 两个反向摆动的输出使摆幅翻倍，并抵消共模干扰。
+@ sch fdota~Fully differential OTA with CMFB~带共模反馈的全差分 OTA
++ Twice the swing: 6 dB more signal-to-noise for the same noise capacitance || 摆幅翻倍：同等电容下信噪比多约 6 dB
++ No mirror pole, better linearity and supply rejection || 无镜像极点、线性和电源抑制更好
+~ Needs common-mode feedback and differential-capable neighbours || 需共模反馈，前后级也要差分
+~ Single-ended interfaces need conversion || 单端接口需转换
+@ yt p3klk0FMAMg~Analog VLSI Design Lecture 40.3: Folded cascode opamp with differential output~Lecture video
+@ yt GWIul3bN8JU~Lecture 33 (pt. 1): Noise and offset in multi-stage amps; SNR in fully differential circuits~Lecture video
+rel cmfb the loop that sets the middle || 设定中点的环路
+ref razavi
+=== cmfb op | Common-mode feedback | 共模反馈
+> With current sources top and bottom, nothing sets the output's average level. A second loop measures it and corrects the bias. || 上下都是电流源时，没有任何东西决定输出的平均电平。需要第二个环路去测量并修正。
+## Three parts || 三个组成 [2]
+1. Sense the average of the two outputs. || 检测两个输出的平均值。
+2. Compare with a reference V_{CM}. || 与参考 V_{CM} 比较。
+3. Adjust a current source. || 调节某个电流源。
+| Sensing ^^ 检测方式 | Plus ^^ 优点 | Minus ^^ 缺点 |
+| Resistors ^^ 电阻 | Linear, simple ^^ 线性、简单 | Load the output and kill gain ^^ 加载输出、损失增益 |
+| Source followers then resistors ^^ 源随后接电阻 | Less loading ^^ 负载轻 | Lose swing ^^ 损失摆幅 |
+| Triode devices ^^ 线性区管 | Very simple ^^ 非常简单 | Limited range, PVT ^^ 范围有限、受 PVT 影响 |
+| Two differential pairs ^^ 双差分对 | No resistive load ^^ 无电阻负载 | Limited linear range ^^ 线性范围有限 |
+| Switched capacitor ^^ 开关电容 | Zero static power, wide swing ^^ 无静态功耗、摆幅大 | Needs clocks ^^ 需时钟 |
+! The common-mode loop needs its own stability check and should settle about as fast as the differential loop. || 共模环要单独查稳定性，建立速度应与差模环相当。
+rel sccmfb the switched-capacitor version || 开关电容版本
+rel loading measuring both loops || 两个环路的测量
+ref razavi gray
+=== r2r op | Rail-to-rail input and output | 轨到轨输入输出
+> Use an NMOS pair near the top rail and a PMOS pair near the bottom, then keep their total g_{m} steady. || 靠近上轨用 NMOS 对、靠近下轨用 PMOS 对，并让总 g_{m} 保持恒定。
+@ sch r2rin~Complementary input pairs~互补输入对
+In the middle both pairs are on and g_{m} doubles, which moves the unity-gain frequency. Constant-g_{m} circuits redirect tail current to the pair that is working alone. || 中间区两对同时导通，g_{m} 翻倍使单位增益频率移动。恒 g_{m} 电路把尾电流让给单独工作的那一对。
+The output is two common-source devices, drain to drain, so it reaches within V_{ov} of each rail. || 输出是漏对漏的两个共源管，可摆到距两轨各一个 V_{ov}。
+~ Offset changes across the input range; more noise and area || 失调随输入范围变化；噪声与面积增加
+@ yt Dvj9YZwzSxI~CMOS Opamp rail to rail, part 9: output stage~Lecture video
+rel outstage the output devices || 输出级
+ref hogervorst
+=== outstage op | Output stages: class A, B and AB | 输出级：A、B、AB 类
+> To drive heavy loads without wasting power, let the output deliver far more current than it idles with. || 要驱动重负载又不浪费功耗，就让输出能给出远大于静态值的电流。
+@ classab
+| Class ^^ 类别 | Conducts ^^ 导通范围 | Efficiency (sine, max) ^^ 正弦最大效率 | Distortion ^^ 失真 |
+| A | Always ^^ 全周期 | 25 % (resistive or current-source load) ^^ 25 % | Low ^^ 低 |
+| B | Half cycle each ^^ 各半周期 | 78.5 % | Crossover ^^ 交越失真 |
+| AB | A little more than half ^^ 略超半周期 | Between ^^ 介于两者 | Low ^^ 低 |
+| D | Switching ^^ 开关式 | Above 85 % possible ^^ 可超 85 % | Needs filtering ^^ 需滤波 |
+In CMOS, class AB is set with a translinear loop or floating current sources (the Monticelli style) that fix the idle current while letting either side drive hard. || CMOS 中常用跨线性环或浮动电流源（Monticelli 型）设定静态电流，同时允许任一侧大电流输出。
+@ yt 31t1VlYjDF4~Class AB output stage~Lecture video
+@ yt 38LVcT46tWQ~Class AB Output Stage~Lecture video
+rel slew driving capacitors fast || 快速驱动电容
+ref monticelli gray
+=== slew op | Slew rate and large-signal settling | 压摆率与大信号建立
+> For a big step the amplifier runs out of current and ramps at a fixed rate before linear settling can begin. || 大阶跃时放大器电流用尽，先以固定斜率爬升，然后才开始线性建立。
+@ slewlab
+$ SR = \f{I_{max}}{C},   f_{FP} = \f{SR}{2πV_{peak}} || Full-power bandwidth: the fastest sine at full swing without distortion. || 满功率带宽：满幅下不失真的最高正弦频率。
+$ t_{settle} = t_{slew} + t_{linear} || Budget both. || 两部分都要预算。
+In a two-stage amplifier check both I_{tail}/C_{c} and the second-stage current into C_{c} + C_{L}. || 两级运放要同时检查 I_{tail}/C_{c} 和第二级电流对 C_{c}+C_{L}。
+rel outstage class AB helps || AB 类有帮助
+ref razavi gray
+=== psrr op | Power-supply rejection | 电源抑制
+> Ask how much of a ripple on VDD reaches the output, compared with how strongly the signal gets there. || 问：VDD 上的纹波有多少到了输出，与信号到达的强度相比如何。
+$ PSRR = \f{A_{signal}}{A_{supply→out}} || Higher is better. It falls with frequency as loop gain runs out. || 越高越好；随频率升高、环路增益耗尽而下降。
+## In a two-stage amplifier || 两级运放中 [3]
+The Miller capacitor shorts the second-stage gate to the output at high frequency, so one supply couples almost directly. Cascode compensation improves this. || 高频下密勒电容把第二级栅极与输出短接，某一侧电源几乎直通；级联补偿可改善。
+## Improving it || 改善方法 [2]
+- Cascodes and supply-independent bias || 级联与电源无关偏置
+- Fully differential signal path || 全差分信号路径
+- Filter bias nodes to the correct rail || 偏置节点对正确的电源轨滤波
+- Give sensitive blocks their own LDO || 敏感模块单独用 LDO 供电
+@ yt yNVuOVLnCxI~Lecture 21: PSRR in differential pairs~Lecture video
+@ yt R4uOgxT3yRs~#25 Output impedance and PSRR of an NMOS LDO~Lecture video
+rel ldo the regulator route || 稳压器方案
+ref razavi steyaert
+=== opdesign1 op | Design example: two-stage op amp | 设计实例：两级运放
+> From numbers to transistor sizes, with illustrative process data. || 从指标到晶体管尺寸，使用示例工艺数据。
+## Specification || 指标 [2]
+VDD 1.8 V, C_{L} 5 pF, GBW 50 MHz, PM 60°, SR 40 V/µs, gain above 70 dB. || VDD 1.8 V，C_{L} 5 pF，GBW 50 MHz，PM 60°，SR 40 V/µs，增益大于 70 dB。
+## Steps || 步骤 [2]
+1. C_{c} = 2 pF (more than 0.22×C_{L} = 1.1 pF). || C_{c}=2 pF（大于 0.22×C_{L}=1.1 pF）。
+2. g_{m1} = 2π×50 MHz×2 pF = 628 µS. || g_{m1}=628 µS。
+3. I_{tail} = SR×C_{c} = 80 µA, so 40 µA per side and g_{m}/I_{D} = 15.7. Good. || I_{tail}=80 µA，每边 40 µA，g_{m}/I_{D}=15.7，合适。
+4. p2 ≥ 2.2×GBW = 110 MHz: g_{m6} ≥ 2π×110 MHz×5 pF = 3.5 mS. || p2≥110 MHz：g_{m6}≥3.5 mS。
+5. At g_{m}/I_{D} = 14, I_{6} = 250 µA. || 取 g_{m}/I_{D}=14，I_{6}=250 µA。
+6. R_{z} = 1/g_{m6} ≈ 290 Ω, or larger to cancel p2. || R_{z}≈290 Ω，或更大以抵消 p2。
+7. Choose L = 0.5 µm for gain: g_{m}r_{o} ≈ 60 per device gives about 30 per stage and 59 dB total. || L=0.5 µm：单管 g_{m}r_{o}≈60 时每级约 30，总增益约 59 dB。
+8. Too low. Lengthen to L = 1 µm (g_{m}r_{o} ≈ 120, per stage 60, total 71 dB) and recheck pole frequencies. || 不够。改 L=1 µm（g_{m}r_{o}≈120，每级 60，总 71 dB），再复查极点。
+| Device ^^ 器件 | Current ^^ 电流 | Choice ^^ 选择 |
+| M1, M2 input ^^ 输入对 | 40 µA | g_{m}/I_{D} 15.7 |
+| M3, M4 mirror ^^ 镜像负载 | 40 µA | g_{m}/I_{D} 10 |
+| M5 tail ^^ 尾管 | 80 µA | g_{m}/I_{D} 10 |
+| M6 second stage ^^ 第二级 | 250 µA | g_{m}/I_{D} 14 |
+| M7 load ^^ 负载电流源 | 250 µA | 3.125 × M5 |
+! Check the result: M6/M4 current ratio is 6.25, which must equal 2×(M7/M5) = 6.25. No systematic offset. || 校验：M6/M4 电流比 6.25，应等于 2×(M7/M5)=6.25，无系统失调。
+Total current 80 + 250 µA plus bias: about 0.6 mW. All values are hand estimates to be confirmed by simulation. || 总电流约 330 µA 加偏置，功耗约 0.6 mW。以上为手算估值，需仿真确认。
+@ opamplab
+rel gmid reading widths from charts || 查表得宽度
+rel verify then verify || 然后验证
+ref allen murmann
+=== opdesign2 op | Design example: folded cascode | 设计实例：折叠共源共栅
+> A single-stage 60 to 80 dB amplifier for a switched-capacitor stage. || 用于开关电容级的单级 60 到 80 dB 放大器。
+## Specification || 指标 [3]
+VDD 1.8 V, C_{L} 2 pF, GBW 150 MHz, SR 100 V/µs, gain above 65 dB, differential. || VDD 1.8 V，C_{L} 2 pF，GBW 150 MHz，SR 100 V/µs，增益大于 65 dB，差分。
+## Steps || 步骤 [3]
+1. g_{m1} = 2π×150 MHz×2 pF = 1.9 mS. || g_{m1}=1.9 mS。
+2. I_{tail} = 100 V/µs × 2 pF = 200 µA; per side 100 µA gives g_{m}/I_{D} = 19. || I_{tail}=200 µA，每边 100 µA，g_{m}/I_{D}=19。
+3. Cascode branches 120 µA each; top sources 220 µA. || 级联支路各 120 µA，顶部电流源 220 µA。
+4. Overdrive 0.15 V on output devices: swing per side 1.8 − 4×0.15 = 1.2 V, differential 2.4 Vpp. || 输出管过驱动 0.15 V：单端摆幅 1.2 V，差分 2.4 Vpp。
+5. Folding-node pole g_{m}/C: with g_{m} = 1.8 mS and 150 fF, 1.9 GHz, far above 150 MHz. || 折叠节点极点约 1.9 GHz，远高于 150 MHz。
+6. Gain: with g_{m}r_{o} ≈ 40 and r_{o} ≈ 80 kΩ each side gives a few MΩ, so about 70 dB. || 增益：g_{m}r_{o}≈40、r_{o}≈80 kΩ 时输出电阻数 MΩ，约 70 dB。
+7. Add CMFB to the bottom sources. || 底部电流源接共模反馈。
+rel folded the topology || 拓扑
+rel scamp where it is used || 应用场合
+ref razavi allen
+
+=== ldo reg | Voltage regulators: LDO and DC-DC | 稳压器：LDO 与 DC-DC
+> A regulator is a feedback amplifier whose output is the supply for everyone else. || 稳压器是一个反馈放大器，它的输出就是别人的电源。
+@ sch ldo~The basic PMOS LDO~基本 PMOS LDO
+@ psrrlab
+$ V_{OUT} = V_{REF}(1 + \f{R_{1}}{R_{2}}) || Everything you learned: reference, error amplifier, pass device, loop. || 前面所学全部用上：基准、误差放大器、功率管、环路。
+| Point ^^ 要点 | Short answer ^^ 简答 |
+| Dropout ^^ 压差 | Set by pass-device R_{on} or V_{dsat} ^^ 由功率管导通电阻或饱和压降决定 |
+| Stability ^^ 稳定性 | Output pole moves with load current over decades ^^ 输出极点随负载电流跨多个数量级移动 |
+| PSRR | Loop gain at low frequency, capacitor at high ^^ 低频靠环路增益、高频靠电容 |
+| Transient ^^ 瞬态 | Capacitor first, then loop bandwidth and slew ^^ 先靠电容、再靠带宽与压摆 |
+! The companion book "Analog LDO Design 360" covers this block in 75 chapters. || 配套的《Analog LDO Design 360》用 75 章详细讲这一模块。
+@ yt qh05h-FPHTA~Linear regulators (LDOs)~Lecture video
+@ yt ADf50KPz2ZA~LDO: Low Dropout Regulator (Part I)~Lecture video
+@ yt pl:PLISmVLHAZbTS4ju6-eAE6TpTGhv7er2GT~LDO Basics (playlist)~YouTube
+rel dcdc the switching alternative || 开关式方案
+rel bgr its reference || 它的基准
+ref rm2 slva072
+=== dcdc reg | Buck, boost and charge pumps | 降压、升压与电荷泵
+> Instead of burning the voltage difference, switching converters move energy in packets through an inductor or capacitor. || 开关变换器不把压差烧掉，而是通过电感或电容分批搬运能量。
+@ sch buck~Synchronous buck converter~同步降压变换器
+@ bucklab
+$ V_{out} = D·V_{in} (buck),  V_{out} = \f{V_{in}}{1−D} (boost) || D is duty cycle, continuous conduction, losses ignored. || D 为占空比，连续导通模式、忽略损耗。
+$ ΔI_{L} = \f{(V_{in}−V_{out})D}{Lf_{s}},   ΔV_{out} ≈ \f{ΔI_{L}}{8Cf_{s}} || Inductor current ripple and output ripple (ideal capacitor). || 电感电流纹波与输出纹波（理想电容）。
+| Converter ^^ 变换器 | Stores energy in ^^ 储能元件 | Good at ^^ 擅长 |
+| Buck ^^ 降压 | Inductor ^^ 电感 | Efficient step-down ^^ 高效降压 |
+| Boost ^^ 升压 | Inductor ^^ 电感 | Step-up ^^ 升压 |
+| Charge pump ^^ 电荷泵 | Capacitors only ^^ 仅电容 | Gate drive, small currents, voltage doubling ^^ 栅驱动、小电流、倍压 |
+## Control || 控制方式 [3]
+Voltage-mode, current-mode (inner inductor-current loop) and hysteretic control are the common families. Each has its own compensation; current mode turns the LC double pole into a single pole but needs slope compensation above 50 % duty. || 常见为电压模、电流模（内环控电感电流）和迟滞控制。电流模把 LC 双极点化为单极点，但占空比超过 50 % 需斜坡补偿。
+@ yt BNvTwIxXrxk~Power Electronics Module 2 Lecture 5~Lecture video
+rel ldo cleaning up after a buck || Buck 之后再用 LDO 清噪
+ref erickson
+=== por reg | Power-on reset, UVLO and supervisors | 上电复位、欠压锁定与监控
+> Keep everything in a known state until the supply is high enough to trust. || 在电源高到可信之前，让一切保持已知状态。
+@ sch porsch~Supply detector with hysteresis~带迟滞的电源检测
+## Needs || 要求 [2]
+- Trip point from a reference, not from a threshold voltage, when accuracy matters || 需要精度时用基准而非阈值电压决定翻转点
+- Hysteresis so noise does not toggle the output || 加迟滞，避免噪声反复翻转
+- A minimum reset pulse width || 复位脉冲有最小宽度
+- Correct behaviour for slow ramps and brown-outs || 慢上电和掉电跌落时行为正确
+- Nanoamp current if always on || 常开时电流需纳安级
+rel startup waking the bias || 唤醒偏置
+ref hastings
+=== tsense reg | On-chip temperature sensors | 片上温度传感器
+> The same ΔV_{BE} that steadies a bandgap is a precise thermometer. || 稳定带隙的那个 ΔV_{BE}，同时是一支精确的温度计。
+$ ΔV_{BE} = \f{kT}{q}ln N || PTAT: about 0.2 mV/°C for N = 8. Digitise it against a bandgap, often with a sigma-delta ADC. || PTAT：N=8 时约 0.18 mV/°C；以带隙为参考数字化，常用 ΣΔ ADC。
+| Sensor ^^ 传感器 | Accuracy ^^ 精度 | Note ^^ 说明 |
+| BJT based ^^ 三极管型 | About ±1 °C after one-point trim or better ^^ 单点修调后约 ±1 °C 或更好 | The standard ^^ 主流 |
+| Resistor based ^^ 电阻型 | Very high resolution, needs calibration ^^ 分辨率高、需校准 | |
+| MOS subthreshold ^^ MOS 亚阈值 | Lower accuracy, tiny power ^^ 精度低、功耗极小 | |
+! Errors to remove: mismatch (dynamic element matching), offset (chopping) and V_{BE} spread (trim). || 要消除的误差：失配（动态元件匹配）、失调（斩波）、V_{BE} 偏差（修调）。
+rel bgr the same core || 同一内核
+rel sdm the converter used || 常用转换器
+ref pertijs

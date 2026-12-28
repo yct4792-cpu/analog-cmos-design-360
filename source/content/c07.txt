@@ -1,0 +1,190 @@
+=== comparator clk | Comparators | 比较器
+> A comparator answers one question: which input is bigger? Speed matters more than linearity. || 比较器只回答一个问题：哪个输入更大？速度比线性重要。
+@ sch compar~Preamplifier plus latch~预放加锁存
+| Spec ^^ 指标 | Meaning ^^ 含义 |
+| Offset ^^ 失调 | Wrong decisions near the threshold ^^ 阈值附近判错 |
+| Delay ^^ 延迟 | Time to a valid logic level ^^ 得到有效逻辑电平的时间 |
+| Overdrive ^^ 过驱动 | Delay rises as the difference shrinks ^^ 差值越小越慢 |
+| Hysteresis ^^ 迟滞 | Stops chatter on slow, noisy inputs ^^ 防止慢变噪声输入抖动 |
+| Kickback ^^ 回踢 | Disturbance pushed back to the inputs ^^ 反向扰动输入端 |
+## Families || 类型 [2]
+- Open-loop amplifier (op amp without feedback): simple, slow to recover. || 开环放大器：简单但恢复慢。
+- Preamplifiers then a regenerative latch: low offset and fast. || 预放加再生锁存：低失调又快。
+- Dynamic clocked latch: no static power. || 动态钟控锁存：无静态功耗。
+- Hysteresis comparator: positive feedback sets two thresholds. || 迟滞比较器：正反馈设两个阈值。
+@ yt 1FVndly1cAY~MICD: comparator lecture~Lecture video
+@ yt u1_9_BL5NjI~Clocked Comparators~Lecture video
+@ yt mDhVA42luq0~Designing a Latching Comparator Circuit~Video
+rel latch regeneration in detail || 再生过程详解
+rel sar main customer || 主要用户
+ref razavilatch allen
+=== latch clk | Latches and the StrongARM comparator | 锁存器与 StrongARM 比较器
+> Positive feedback grows a tiny difference exponentially until it is a full logic level. || 正反馈使微小差值指数增长，直到成为完整逻辑电平。
+@ sch strongarm~StrongARM latch~StrongARM 锁存器
+@ latchlab
+$ V(t) = V_{0}e^{t/τ},   τ = \f{C}{g_{m}},   t = τ·ln\f{V_{logic}}{V_{0}} || Each factor of ten smaller input costs 2.3τ more. || 输入每小十倍，多花 2.3τ。
+## Phases of the StrongARM || StrongARM 的阶段 [3]
+1. Reset: clock low, internal nodes precharged to VDD. || 复位：时钟低，内部节点预充到 VDD。
+2. Sampling: the input pair discharges the internal nodes at different rates. || 采样：输入对以不同速率放电。
+3. Regeneration: the cross-coupled inverters take over and decide. || 再生：交叉耦合反相器接管并判决。
+! If the input is extremely small the latch may not finish in time: metastability. Allow enough time or add a second latch. || 输入极小时可能来不及完成判决（亚稳态），需留足时间或再加一级锁存。
+@ yt twJblwFeWLg~Strong ARM Comparator Analysis~Lecture video
+@ yt dfCjXALgByo~180N. Latch dynamics, latched comparator~Lecture video
+@ yt -tkXbjkPoj4~StrongARM latch used as quantiser of a delta-sigma modulator~POSTECH lecture
+rel comparator the context || 上下文
+rel tia same circuit in receivers and SRAM || 接收机与 SRAM 中同类电路
+ref kobayashi razavilatch
+=== ringosc clk | Ring oscillators | 环形振荡器
+> An odd number of inverting stages has no stable state, so an edge chases itself round for ever. || 奇数个反相级没有稳定状态，一个跳变沿会永远追着自己跑。
+@ ringosc
+$ f = \f{1}{2Nt_{d}} || N stages of delay t_{d}. Tune by changing current, load capacitance or supply. || N 级、每级延迟 t_{d}；改电流、电容或电源即可调频。
+## Barkhausen for oscillation || 起振条件 [2]
+Loop phase of 360° (180° from inversion plus 180° from delay) and loop gain above one. A three-stage ring of single-pole stages needs a gain of at least 2 per stage. || 环路总相移 360°（反相 180° 加延迟 180°）且环路增益大于 1。三级单极点环每级增益至少为 2。
+| Delay cell ^^ 延迟单元 | Note ^^ 说明 |
+| Current-starved inverter ^^ 限流反相器 | Simple, supply sensitive ^^ 简单、对电源敏感 |
+| Differential pair cell ^^ 差分单元 | Better rejection, even stage counts possible ^^ 抑制好、可用偶数级 |
+| Supply-regulated inverters ^^ 稳压供电反相器 | Common in PLLs, LDO-fed ^^ PLL 常用、由 LDO 供电 |
++ Tiny, wide tuning, multiple phases || 面积小、调频范围宽、多相输出
+~ Much more phase noise than LC, strong supply pushing || 相噪远差于 LC、电源推频大
+@ yt u4L4QiFGgVQ~Ring Oscillator: basics, circuit and frequency explained~Video
+@ yt -tv2OACp-5s~Large-Swing Ring Oscillator: Part III~Lecture video
+@ yt yhYPsYeUdtY~Noise in CMOS Ring Oscillators~Lecture video
+rel phasenoise its noise || 它的噪声
+rel pll locking it to a reference || 锁定到参考
+ref razavipll hajimiri
+=== lcvco clk | LC oscillators | LC 振荡器
+> An inductor and capacitor swing energy back and forth; a cross-coupled pair replaces what the losses take. || 电感电容间能量来回摆动，交叉耦合对补回损耗掉的部分。
+@ sch lcvco~Cross-coupled LC VCO~交叉耦合 LC VCO
+$ f_{0} = \f{1}{2π√{LC}},   Q = \f{R_{p}}{ω_{0}L},   g_{m} ≥ \f{2}{R_{p}} || Start-up needs the negative resistance to beat the tank loss, usually with 2 to 3 times margin. || 起振要求负阻超过谐振腔损耗，通常留 2 到 3 倍裕量。
+## Tuning || 调谐 [3]
+Varactors give continuous tuning, switched capacitor banks give coarse steps. K_{VCO} is the MHz per volt slope; keep it small to limit noise coupling. || 变容管连续调谐，开关电容组粗调。K_{VCO} 即每伏频率变化，宜小以限制噪声耦合。
+@ yt VXD2DGhZevs~Cross Coupled Oscillator: intuition and analysis~Lecture video
+@ yt 5kF8Lbe__nk~LC VCO with Varactors and Capacitor Bank Tuning~Video
+@ yt EeYL6lJsNT8~Voltage Controlled Oscillator (VCO) Explained~Video
+rel phasenoise Leeson and tank Q || Leeson 公式与 Q
+rel passives on-chip inductors || 片上电感
+ref razavirf razavipll
+=== phasenoise clk | Phase noise and jitter | 相位噪声与抖动
+> A real oscillator's edges wander. In the spectrum that wander is a skirt around the carrier. || 实际振荡器的边沿会游移，频谱上表现为载波周围的“裙边”。
+@ pnlab
+$ L(Δf) ≈ 10·log_{10}[\f{2FkT}{P_{sig}}(1 + (\f{f_{0}}{2QΔf})^{2})(1 + \f{f_{c}}{|Δf|})] || Leeson's model: more power and higher Q lower noise. || Leeson 模型：功率越大、Q 越高噪声越低。
+$ σ_{t} = \f{1}{2πf_{0}}√{2∫10^{L(f)/10}df} || rms jitter from integrating the single-sideband noise over the band of interest. || 在关心频带内积分单边带噪声得有效抖动。
+$ FoM = L(Δf) − 20·log_{10}\f{f_{0}}{Δf} + 10·log_{10}\f{P}{1 mW} || Compares oscillators; more negative is better. || 比较振荡器，越负越好。
+Hajimiri and Lee's impulse sensitivity function explains why noise injected at a zero crossing matters far more than at a peak. || Hajimiri–Lee 脉冲敏感函数说明：过零点处注入的噪声影响远大于峰值处。
+@ yt pSaUM46UEwo~Understanding Phase Noise in Ring Oscillators (online lecture based on Razavi's book, Korean)~Lecture video
+rel pll how the loop filters it || 环路如何滤波
+ref leeson hajimiri
+=== pll clk | Phase-locked loops | 锁相环
+> Compare the phase of a divided output clock with a clean reference and steer the oscillator until they match. || 把分频后的输出时钟与干净参考比相位，调节振荡器直到一致。
+@ sch pllblk~Charge-pump PLL~电荷泵锁相环
+@ plllock
+$ f_{out} = N·f_{ref} || The loop multiplies frequency. || 环路实现倍频。
+| Block ^^ 模块 | Job ^^ 作用 |
+| Phase-frequency detector ^^ 鉴频鉴相器 | Up and down pulses as wide as the error ^^ 按误差宽度输出 Up/Down 脉冲 |
+| Charge pump ^^ 电荷泵 | Turns pulses into charge ^^ 脉冲变电荷 |
+| Loop filter ^^ 环路滤波器 | R and C set bandwidth and stability ^^ R、C 决定带宽与稳定 |
+| VCO | Frequency from voltage ^^ 电压决定频率 |
+| Divider ^^ 分频器 | Divides by N ^^ 除以 N |
+## Non-idealities || 非理想因素 [3]
+| Effect ^^ 现象 | Result ^^ 后果 |
+| Up/down current mismatch ^^ 上下电流失配 | Static phase error and reference spurs ^^ 静态相差与参考杂散 |
+| PFD dead zone ^^ 鉴相死区 | Extra jitter; add minimum pulse width ^^ 抖动增大，需最小脉宽 |
+| Leakage on the filter ^^ 滤波器漏电 | Spurs ^^ 杂散 |
+| Supply noise on the VCO ^^ VCO 电源噪声 | Jitter; use an LDO ^^ 抖动，需用 LDO |
+@ yt j43HKObyFrE~Lecture 24: Charge Pump PLL~Lecture video
+@ yt usJ59GpA0d8~Charge Pump PLL and Phase Frequency Detector~Analog & Mixed VLSI Design
+@ yt pl:PLCfn3JgGocVjqey3EejejgGyYpthDFsCL~Phase Locked Loop Design (playlist)~YouTube
+rel plldyn loop bandwidth and stability || 环路带宽与稳定性
+rel ldo supplying the VCO || 给 VCO 供电
+ref razavipll gardner
+=== plldyn clk | PLL loop dynamics and noise | PLL 环路动态与噪声
+> The loop acts as a low-pass filter for reference noise and a high-pass filter for oscillator noise. Choosing bandwidth balances the two. || 环路对参考噪声是低通、对振荡器噪声是高通。带宽选择就是在两者间权衡。
+$ G(s) = \f{I_{p}}{2π}·(R + \f{1}{sC_{1}})·\f{K_{VCO}}{s}·\f{1}{N} || Open loop: two poles at the origin need a zero for stability. || 开环：原点处两个极点，必须靠零点稳定。
+$ ω_{n} = √{\f{I_{p}K_{VCO}}{2πC_{1}N}},   ζ = \f{RC_{1}}{2}ω_{n} || K_{VCO} in rad/s per volt. Second capacitor C_{2} ≈ C_{1}/10 cleans ripple. || K_{VCO} 单位 rad/s/V；并联 C_{2}≈C_{1}/10 去纹波。
+- Keep bandwidth below about one tenth of the reference frequency. || 带宽保持在参考频率约十分之一以下。
+- Wide bandwidth suppresses VCO noise; narrow bandwidth filters reference and charge-pump noise. || 宽带宽抑制 VCO 噪声，窄带宽滤除参考与电荷泵噪声。
+- Fractional-N, digital (TDC plus digital filter) and sub-sampling PLLs extend the idea. || 小数分频、全数字（TDC 加数字滤波）和亚采样 PLL 是其延伸。
+@ yt jQA0qVEOysk~Design procedure for a type-II order-3 charge pump PLL~Lecture video
+@ yt TkLrdLhERBM~Classical PLL design at 180 nm~Video
+@ yt sWthBj1KOMs~Basic Charge Pump PLL~Analog & Mixed VLSI Design
+rel pll the blocks || 各模块
+ref gardner razavipll
+=== dll clk | Delay-locked loops | 延迟锁定环
+> Delay a clock until it lines up with itself one period later: no oscillator, no accumulated jitter. || 把时钟延迟到与下一周期对齐：没有振荡器，抖动不累积。
+@ sch dllblk~DLL~延迟锁定环
++ First-order loop, always stable, no jitter accumulation || 一阶环路、天然稳定、抖动不累积
+~ Cannot multiply frequency by itself; reference jitter passes through || 本身不能倍频，参考抖动直接通过
+Used for clock de-skew, multiphase clocks and DDR memory interfaces. || 用于时钟去偏斜、多相时钟和 DDR 接口。
+@ yt 8F6_pgQXlZY~Lecture 11: Charge pumps, transistor mismatches, modelling a DLL~Lecture video
+rel pll compared with PLL || 与 PLL 对比
+ref razavipll maneatis
+=== xtal clk | Crystal oscillators | 晶体振荡器
+> A vibrating quartz crystal is an extremely sharp resonator; an inverter keeps it ringing. || 振动的石英晶体是极尖锐的谐振器，一个反相器让它持续振荡。
+@ sch pierce~Pierce oscillator~Pierce 振荡器
+$ C_{L} = \f{C_{1}C_{2}}{C_{1}+C_{2}} + C_{stray},   g_{m,crit} = 4·ESR·ω^{2}(C_{0}+C_{L})^{2} || Choose g_{m} several times the critical value for reliable start-up. || g_{m} 取临界值数倍以保证起振。
++ Accuracy of tens of ppm, very low phase noise || 精度几十 ppm、相噪极低
+~ Slow start-up (milliseconds), external part, drive level limit || 起振慢（毫秒级）、需外部元件、驱动功率有限
+rel inverter the amplifier || 放大器
+rel pll the reference for a PLL || PLL 的参考
+ref vittozxtal
+
+=== tia rf | Transimpedance amplifiers | 跨阻放大器
+> Turn a tiny photodiode current into a voltage quickly and quietly. || 把光电二极管的微弱电流又快又安静地变成电压。
+@ sch tiasch~Shunt-feedback TIA~并联反馈跨阻放大器
+@ tialab
+$ Z_{T} ≈ −R_{F},   f_{−3dB} ≈ \f{A+1}{2πR_{F}C_{in}} || With a single-pole core amplifier of gain A: feedback divides the input resistance by A+1. || 核心放大器增益 A：反馈使输入电阻除以 A+1。
+$ \overline{i_{n}^{2}} ≥ \f{4kT}{R_{F}} || The feedback resistor sets a noise floor: larger is quieter but slower. || 反馈电阻决定噪声底：越大越安静但越慢。
+The loop has two poles (input and amplifier), so keep the amplifier pole high and add a small capacitor across R_{F}. || 环路有输入和放大器两个极点，应让放大器极点足够高，并在 R_{F} 上并小电容。
+@ yt TABgfsryt8s~TSP #68: Theory, design and characterisation of a CMOS transimpedance amplifier~Video
+@ yt A8x5eW4k-C0~Transimpedance Amplifier~Video
+@ yt hYiZ8c3aY7Y~Deep-dive: 112 Gbps 16 nm CMOS TIA with co-packaged photodiodes~Talk
+rel fbtopo voltage-current feedback || 电压并联反馈
+ref razavitia sackinger
+=== ctle rf | Equalisers and high-speed links | 均衡器与高速接口
+> Long wires blur bits into each other. An equaliser boosts the high frequencies the channel removed. || 长导线使比特互相拖尾。均衡器把信道衰减掉的高频补回来。
+@ sch ctlesch~Continuous-time linear equaliser~连续时间线性均衡器
+$ A(s) ≈ \f{g_{m}R_{D}}{1 + g_{m}R_{S}/2}·\f{1 + sR_{S}C_{S}}{1 + sR_{S}C_{S}/(1+g_{m}R_{S}/2)} || Capacitive degeneration: a zero that lifts high frequencies. || 电容退化：零点抬高高频增益。
+| Block ^^ 模块 | Where ^^ 位置 |
+| CML driver and buffers ^^ 电流模驱动与缓冲 | Transmitter and clock ^^ 发送端与时钟 |
+| Feed-forward equaliser ^^ 前馈均衡 | Usually transmitter ^^ 通常在发送端 |
+| CTLE, decision-feedback equaliser ^^ CTLE、判决反馈均衡 | Receiver ^^ 接收端 |
+| Clock and data recovery ^^ 时钟数据恢复 | Receiver, a PLL or phase interpolator ^^ 接收端 |
+Bandwidth can be extended with inductive peaking. || 可用电感峰化扩展带宽。
+rel latch the sampler || 采样判决器
+rel pll clocks || 时钟
+ref razaviserdes
+=== lna rf | Low-noise amplifiers | 低噪声放大器
+> The first amplifier after an antenna: add as little noise as possible while presenting 50 Ω. || 天线后的第一级放大器：噪声尽量小，同时呈现 50 Ω。
+@ sch lnasch~Inductively degenerated LNA~电感源极退化 LNA
+$ NF = 10·log_{10}\f{SNR_{in}}{SNR_{out}},   F = F_{1} + \f{F_{2}−1}{G_{1}} + … || Friis: the first stage's gain hides later noise. || Friis 公式：第一级增益压低后级噪声。
+$ Z_{in} = s(L_{g}+L_{s}) + \f{1}{sC_{GS}} + \f{g_{m}L_{s}}{C_{GS}} || A resistive 50 Ω without a noisy resistor. || 不用有噪声的电阻即可得到 50 Ω 实部。
+| Topology ^^ 结构 | Note ^^ 说明 |
+| Common gate ^^ 共栅 | Broadband match, noise figure above about 2–3 dB ^^ 宽带匹配、噪声系数较高 |
+| Inductive degeneration ^^ 电感退化 | Lowest noise, narrow band ^^ 噪声最低、窄带 |
+| Resistive feedback ^^ 电阻反馈 | Broadband, moderate noise ^^ 宽带、噪声中等 |
+Also check IIP3, stability and input reflection (S11). || 还需检查 IIP3、稳定性和输入反射 S11。
+rel cg the common-gate input || 共栅输入
+rel linear intercept point IIP3 || 三阶截点 IIP3
+ref razavirf lee
+=== mixer rf | Mixers | 混频器
+> Multiply the incoming signal by a local oscillator to move it to a lower or higher frequency. || 用本振与输入信号相乘，把它搬到更低或更高频率。
+@ sch gilbert~Gilbert mixer~吉尔伯特混频器
+$ cos(ω_{1}t)·cos(ω_{2}t) = \f{1}{2}[cos(ω_{1}−ω_{2})t + cos(ω_{1}+ω_{2})t] || Sum and difference frequencies; a filter keeps one. || 产生和频与差频，滤波器保留其一。
+| Type ^^ 类型 | Gain ^^ 增益 | Note ^^ 说明 |
+| Active (Gilbert) ^^ 有源 | Conversion gain ^^ 有变频增益 | More flicker noise ^^ 闪烁噪声大 |
+| Passive switch ^^ 无源开关 | Loss ^^ 有损耗 | Very linear, low 1/f ^^ 线性好、1/f 低 |
+Watch for the image frequency, LO leakage and DC offset in direct conversion. || 注意镜像频率、本振泄漏和直接变频的直流失调。
+@ yt RlLxUJ6XwQI~Gilbert Cell Mixer~Video
+@ yt uJ-ssLwmWlw~Mixers (Active Mixers, Part 1): Advanced RF #11.1~Lecture video
+rel gilbert the core || 内核
+ref razavirf
+=== io rf | I/O drivers, level shifters and buffers | I/O 驱动、电平转换与缓冲
+> Cross between voltage domains and drive the outside world safely. || 在不同电压域之间传递信号，并安全地驱动外部世界。
+@ sch lvlshift~Cross-coupled level shifter~交叉耦合电平转换器
+- Level shifter: a low-voltage signal flips a high-voltage cross-coupled pair; the NMOS must beat the PMOS at the lowest input voltage. || 电平转换：低压信号翻转高压交叉耦合对；最低输入电压下 NMOS 必须压过 PMOS。
+- Tapered buffer: each inverter 3 to 4 times larger than the last to drive big capacitance fastest. || 级联缓冲：每级放大 3 到 4 倍驱动大电容最快。
+- Output driver: controlled impedance and slew to limit reflections and supply bounce. || 输出驱动：控制阻抗与压摆以抑制反射和电源弹跳。
+- Differential signalling (LVDS, CML) for high speed. || 高速用差分信号（LVDS、CML）。
+- Failsafe and overvoltage tolerance: never forward-bias a junction into an unpowered rail. || 失效安全与耐过压：不能让结对未上电的电源轨正偏。
+rel esd every pad needs protection || 每个焊盘都要保护
+ref dabral weste

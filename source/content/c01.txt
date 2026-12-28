@@ -1,0 +1,300 @@
+=== what start | What is analog CMOS design? | 什么是模拟 CMOS 设计
+> Real signals are continuous: voltage, current, light, sound, radio. Analog circuits sense, amplify, filter, convert and power them, using the same transistors that build processors. || 真实世界的信号是连续的：电压、电流、光、声、无线电。模拟电路用和处理器相同的晶体管去感知、放大、滤波、转换和供电。
+@ viz3d flow_afe~Build a sensor front end block by block~一块一块搭出传感器前端
+## In plain words || 通俗地说 [1]
+A digital gate only asks "high or low?". An analog circuit asks "exactly how much?" and must answer correctly while temperature, supply and manufacturing all move. || 数字门只问“高还是低”；模拟电路问的是“到底多少”，而且要在温度、电源和工艺都在变化时答对。
+Every chip that touches the outside world needs it: clock generators, power regulators, memory sense amplifiers, high-speed links and sensors. || 凡是接触外部世界的芯片都需要它：时钟发生器、电源稳压器、存储器灵敏放大器、高速接口和传感器。
+## The blocks you will learn || 你将学到的模块 [1]
+| Block ^^ 模块 | What it does ^^ 作用 | Chapters ^^ 章节 |
+| Amplifier ^^ 放大器 | Makes small signals bigger ^^ 把小信号放大 | Single stages, op amps ^^ 单级、运放 |
+| Mirrors and references ^^ 电流镜与基准 | Give every block a stable bias ^^ 给各模块稳定偏置 | Mirrors, bandgap ^^ 电流镜、带隙 |
+| Regulator ^^ 稳压器 | Makes a clean supply ^^ 产生干净电源 | LDO, DC-DC |
+| Comparator, ADC, DAC ^^ 比较器、模数/数模 | Bridge analog and digital ^^ 模拟与数字之间的桥 | Converters ^^ 数据转换 |
+| Oscillator, PLL ^^ 振荡器、锁相环 | Make clocks ^^ 产生时钟 | Clocking ^^ 时钟 |
+| Filter, TIA, LNA | Shape and receive signals ^^ 信号整形与接收 | RF and I/O ^^ 射频与接口 |
+## Why it is hard || 难在哪里 [2]
+- Many specs trade against each other: speed, gain, noise, power, swing, area. || 多个指标互相牵制：速度、增益、噪声、功耗、摆幅、面积。
+- Transistors are not ideal and no two are identical. || 晶体管不理想，也没有两个完全相同。
+- Newer processes lower the supply and the transistor gain, which helps digital and hurts analog. || 新工艺降低电源电压和本征增益，利于数字、不利于模拟。
+- Simulation only checks what you thought to ask. || 仿真只能检查你想到要问的问题。
+! This book follows the order of a classic university course (Razavi's textbook is a good map) and then goes on to complete blocks. All text and figures here are original; the textbooks are listed as references to read alongside. || 本书大体按经典大学课程顺序（Razavi 教材的顺序是很好的地图），之后讲到完整模块。文字与插图均为原创；教材列为参考书，建议对照阅读。
+@ yt pl:PLO4mxQzfcml_56XSGcA8ULOv7qEtZd0Hy~Razavi Electronics 2 (playlist)~YouTube
+rel flow from a specification to silicon || 从指标到硅片
+rel path the recommended reading order || 推荐阅读顺序
+ref razavi gray carusone
+=== flow start | From specification to silicon | 从指标到硅片
+> Analog design is a loop: understand the need, pick a topology, size by hand, simulate, lay out, check again with parasitics, then measure. || 模拟设计是一个循环：理解需求、选拓扑、手算尺寸、仿真、画版图、带寄生复查、最后测试。
+## The steps || 步骤 [1]
+@ sch dflow~The design loop~设计循环
+1. Write the specification with numbers, conditions and limits. || 写出带数值、条件和限值的指标。
+2. Choose a topology by ruling out those that cannot meet swing, gain or supply. || 按摆幅、增益、电源电压排除不可行者，选定拓扑。
+3. Size by hand using gm/ID or square-law estimates. || 用 gm/ID 或平方律估算手工定尺寸。
+4. Simulate the DC operating point first: every device in the intended region. || 先仿 DC 工作点：每个管子都在预期区域。
+5. Simulate AC, noise, transient and stability. || 再仿 AC、噪声、瞬态和稳定性。
+6. Run corners, temperature, supply and Monte Carlo. || 跑工艺角、温度、电源和蒙特卡洛。
+7. Lay out with matching in mind, extract parasitics and simulate again. || 按匹配要求画版图，提取寄生后重仿。
+8. Tape out, then measure and correlate with simulation. || 流片、测试，并与仿真对标。
+! If the operating point is wrong, every later simulation is meaningless. Always check it first. || 工作点错了，后面所有仿真都没有意义，永远先查它。
+## Tools you will meet || 会用到的工具 [2]
+| Task ^^ 任务 | Commercial ^^ 商业工具 | Open source ^^ 开源 |
+| Schematic ^^ 原理图 | Cadence Virtuoso | Xschem |
+| SPICE simulation ^^ 仿真 | Spectre, HSPICE | ngspice, Xyce |
+| Layout ^^ 版图 | Virtuoso Layout | Magic, KLayout |
+| Physical checks ^^ 物理验证 | Calibre, Pegasus | Netgen, KLayout DRC |
+| Process kit ^^ 工艺库 | Foundry PDK | SkyWater SKY130, GF180MCU, IHP SG13G2 |
+* You can practise the whole flow for free with open-source tools and an open process kit. || 用开源工具加开放工艺库，可以免费走完整个流程。
+rel verify the checks before tape-out || 流片前的检查
+rel capspec the capstone follows these steps || 结业项目按此流程进行
+ref razavi carusone
+=== tradeoff start | The analog trade-off octagon | 模拟设计的八边形权衡
+> Improve one number and another gets worse. Design means choosing which one you can afford to lose. || 改善一个指标，另一个就会变差。设计就是决定哪个指标你可以让步。
+## The eight corners || 八个角 [1]
+@ octagon
+Gain, speed, noise, linearity, power, supply voltage, voltage swing and impedance all pull on one another. || 增益、速度、噪声、线性度、功耗、电源电压、电压摆幅、阻抗彼此牵制。
+| If you want ^^ 想要 | You usually pay with ^^ 通常付出 |
+| Lower noise ^^ 更低噪声 | More current and larger capacitors ^^ 更大电流与电容 |
+| More speed ^^ 更快 | More current, shorter L, less gain ^^ 更大电流、更短沟长、增益下降 |
+| More gain ^^ 更高增益 | Cascodes (less swing) or more stages (harder stability) ^^ 共源共栅（摆幅变小）或多级（稳定性变难） |
+| Better matching ^^ 更好匹配 | Area and therefore capacitance ^^ 面积以及电容 |
+| Lower supply ^^ 更低电源 | Swing, gain and simple topologies ^^ 摆幅、增益、简单结构 |
+## A rule worth memorising || 值得记住的规律 [2]
+For a noise-limited circuit, each extra 6 dB of signal-to-noise ratio costs about four times the capacitance and four times the power. || 对噪声受限电路，信噪比每提高 6 dB，大约要 4 倍电容和 4 倍功耗。
+$ P ∝ SNR · f_{BW} || Why low-noise high-speed analog is expensive. || 低噪声高速模拟电路昂贵的原因。
+rel ktc where the four-times rule comes from || 4 倍规律的来源
+rel gmid how to steer the trade with one knob || 用一个旋钮调节权衡
+ref razavi sansen
+=== path start | Your path from beginner to expert | 从入门到专家的路线
+> Read in order once; afterwards jump with the tabs and search. The depth menu hides advanced sections. || 第一遍顺序阅读，之后用标签和搜索跳读。“深度”菜单可隐藏进阶内容。
+## Seven stages || 七个阶段 [1]
+1. Device: how a MOSFET works and how to model it. || 器件：MOS 管如何工作、如何建模。
+2. Single stages and differential pairs: the alphabet. || 单级与差分对：字母表。
+3. Mirrors, references and frequency response. || 电流镜、基准与频率响应。
+4. Noise, mismatch, feedback and compensation. || 噪声、失配、反馈与补偿。
+5. Op amps and regulators: the words. || 运放与稳压器：单词。
+6. Systems: switched capacitor, converters, oscillators, PLL, RF and I/O. || 系统：开关电容、数据转换、振荡器、锁相环、射频与接口。
+7. Silicon: layout, PVT, reliability, verification and the capstone. || 硅片：版图、PVT、可靠性、验证与结业项目。
+## What you should already know || 预备知识 [1]
+Ohm's law, Kirchhoff's laws, capacitors, simple complex numbers and the idea of a transfer function. Everything about transistors starts from zero here. || 欧姆定律、基尔霍夫定律、电容、基本复数和传递函数概念即可。晶体管部分从零讲起。
+@ map
+rel semi start with the silicon || 从硅开始
+rel videos all lecture links in one place || 全部视频链接
+ref razavi gray allen carusone baker
+
+=== semi dev | Silicon, doping and the PN junction | 硅、掺杂与 PN 结
+> Pure silicon hardly conducts. Adding a few foreign atoms gives it free electrons or holes, and where the two kinds meet you get a junction that conducts one way. || 纯硅几乎不导电。掺入少量杂质原子就有了自由电子或空穴；两类区域相接处形成单向导通的结。
+## Doping || 掺杂 [1]
+| Type ^^ 类型 | Dopant ^^ 掺杂剂 | Majority carrier ^^ 多子 |
+| n-type ^^ n 型 | Phosphorus, arsenic ^^ 磷、砷 | Electrons ^^ 电子 |
+| p-type ^^ p 型 | Boron ^^ 硼 | Holes ^^ 空穴 |
+Electrons move roughly two to four times more easily than holes, which is why an NMOS is stronger than a PMOS of the same size. || 电子迁移率大约是空穴的 2 到 4 倍，所以同尺寸 NMOS 比 PMOS 强。
+## The PN junction || PN 结 [1]
+Carriers diffuse across the boundary and leave charged atoms behind: the depletion region, with a built-in voltage of about 0.6 to 0.9 V. Reverse bias widens it; forward bias shrinks it and current grows exponentially. || 载流子扩散过界后留下带电离子，形成耗尽区和约 0.6 到 0.9 V 的内建电势。反偏使其变宽，正偏使其变窄、电流指数增长。
+$ I_{D} = I_{S}(e^{V_{D}/V_{T}} − 1),  V_{T} = \f{kT}{q} ≈ 25.9 mV || V_{T} is the thermal voltage at 300 K. Current rises ten times for every 60 mV. || V_{T} 是 300 K 下的热电压；电压每增加 60 mV 电流增大 10 倍。
+$ C_{j} = \f{C_{j0}}{(1 + V_{R}/Φ_{B})^{m}} || Junction capacitance falls with reverse voltage: the basis of the varactor. || 结电容随反偏电压下降：变容管的基础。
+## Why analog cares || 模拟设计为何关心 [2]
+- Every source and drain is a junction, adding capacitance and leakage to the node. || 每个源漏都是一个结，给节点带来电容和漏电。
+- Junctions form parasitic bipolar transistors, used on purpose in bandgaps and feared in latch-up. || 结构成寄生双极管：带隙里有意利用，闩锁里要防范。
+- Leakage roughly doubles every 8 to 10 °C. || 漏电大约每升高 8 到 10 °C 翻一倍。
+rel bgr the junction as a thermometer || 结电压作温度计
+rel latchup when parasitic junctions turn on || 寄生结导通时
+ref razavi gray
+=== mos dev | How a MOSFET works | MOS 管的工作原理
+> A voltage on the gate attracts charge into a thin channel; a voltage between drain and source makes that charge move. || 栅上电压在沟道里吸来电荷，漏源电压让电荷流动。
+@ viz3d nmos,pmos~Inside an NMOS and a PMOS~NMOS 与 PMOS 内部
+## Four terminals || 四个端子 [1]
+| Terminal ^^ 端子 | Role ^^ 作用 |
+| Gate (G) ^^ 栅 | Controls the channel; draws almost no DC current ^^ 控制沟道，几乎无直流电流 |
+| Source (S) ^^ 源 | Supplies the carriers ^^ 提供载流子 |
+| Drain (D) ^^ 漏 | Collects them ^^ 收集载流子 |
+| Body (B) ^^ 体 | The silicon underneath; a weak second gate ^^ 底下的硅，一个较弱的“第二栅” |
+## Turning on || 开启过程 [1]
+@ channel
+1. At V_{GS} = 0 the source and drain are separated by two back-to-back junctions. || V_{GS}=0 时源漏被两个背靠背的结隔开。
+2. Raising V_{GS} pushes holes away and leaves a depletion region. || 升高 V_{GS} 先赶走空穴，形成耗尽区。
+3. Above the threshold V_{TH}, electrons gather into an inversion layer: the channel. || 超过阈值 V_{TH} 后电子聚成反型层，即沟道。
+4. The channel charge is set by the overdrive V_{GS} − V_{TH}. || 沟道电荷量由过驱动 V_{GS} − V_{TH} 决定。
+$ Q = C_{ox}(V_{GS} − V_{TH}) || Charge per unit area; C_{ox} = ε_{ox}/t_{ox}. || 单位面积电荷；C_{ox} = ε_{ox}/t_{ox}。
+$ V_{TH} = Φ_{MS} + 2Φ_{F} + \f{Q_{dep}}{C_{ox}} || Work-function difference, surface inversion and depletion charge set the threshold. It is tuned by implants. || 功函数差、表面反型和耗尽电荷决定阈值，可用注入调节。
+! A PMOS is the mirror image: it turns on when its gate is below its source, and holes carry the current. In hand work, write |V_{GS}| and |V_{TH}|. || PMOS 是镜像：栅低于源时导通，空穴导电。手算时用绝对值。
+@ yt dlOlxAcfBo4~Razavi Electronics 1, Lec 29, Intro. to MOSFETs~Behzad Razavi lectures
+rel iv the current equations || 电流方程
+rel second what the simple picture misses || 简单模型遗漏了什么
+ref razavi gray
+=== iv dev | I–V curves and operating regions | I–V 特性与工作区
+> The same transistor can be an open switch, a resistor or a current source. The voltages on it decide which. || 同一个管子可以是断开的开关、电阻或电流源，取决于它两端的电压。
+@ mosiv
+## The three regions || 三个区域 [1]
+| Region ^^ 区域 | Condition (NMOS) ^^ 条件 | Acts like ^^ 表现为 |
+| Cut-off ^^ 截止 | V_{GS} < V_{TH} | Open switch (leakage only) ^^ 断开（仅漏电） |
+| Triode ^^ 线性区 | V_{DS} < V_{GS} − V_{TH} | Voltage-controlled resistor ^^ 压控电阻 |
+| Saturation ^^ 饱和区 | V_{DS} ≥ V_{GS} − V_{TH} | Voltage-controlled current source ^^ 压控电流源 |
+$ I_{D} = μ_{n}C_{ox}\f{W}{L}[(V_{GS}−V_{TH})V_{DS} − \f{V_{DS}^{2}}{2}] || Triode region. || 线性区。
+$ I_{D} = \f{1}{2}μ_{n}C_{ox}\f{W}{L}(V_{GS}−V_{TH})^{2} || Saturation, ideal long channel. || 饱和区，理想长沟道。
+$ R_{on} ≈ \f{1}{μ_{n}C_{ox}(W/L)(V_{GS}−V_{TH})} || Deep triode: the on-resistance of a switch or a pass device. || 深线性区：开关或功率管的导通电阻。
+## Pinch-off in words || 夹断是什么 [2]
+As V_{DS} rises, the voltage between gate and channel near the drain shrinks. When it falls to V_{TH} the channel there disappears. Carriers are still swept across the short gap, so the current stops growing. || V_{DS} 升高时漏端附近栅与沟道间电压变小，降到 V_{TH} 时那里沟道消失。载流子仍被电场扫过这段短缺口，电流不再增长。
+## Worked example || 例题 [2]
+With μ_{n}C_{ox} = 300 µA/V², W/L = 20 and overdrive 0.2 V: I_{D} = ½ × 300µ × 20 × 0.04 = 120 µA, and V_{DS} must stay above 0.2 V. || μ_{n}C_{ox}=300 µA/V²，W/L=20，过驱动 0.2 V：I_{D}=½×300µ×20×0.04=120 µA，且 V_{DS} 须大于 0.2 V。
+! These square-law formulas are for intuition and first sizing. In modern short channels they can be wrong by tens of percent; use simulator data for real numbers. || 平方律公式用于建立直觉和初步定尺寸；现代短沟道下可能偏差几十个百分点，实际数值以仿真数据为准。
+? Why is saturation the normal region for amplifiers? | There the current depends strongly on V_{GS} and weakly on V_{DS}, which gives transconductance with high output resistance. || 为什么放大器通常工作在饱和区？ | 此时电流强依赖 V_{GS}、弱依赖 V_{DS}，既有跨导又有高输出电阻。
+@ yt 0OH9d72ZX7s~Razavi Electronics 1, Lec 30, MOS Characteristics I~Behzad Razavi lectures
+@ yt GmhFnm6mdxY~Razavi Electronics 1, Lec 31, MOS Characteristics II~Behzad Razavi lectures
+rel smallsig linearise these curves || 把曲线线性化
+ref razavi gray baker
+=== second dev | Second-order effects | 二阶效应
+> Body effect, channel-length modulation and subthreshold conduction look like small corrections, but they decide whether a real circuit meets its gain and accuracy. || 体效应、沟长调制和亚阈值导通看似小修正，却决定实际电路能否达到增益与精度。
+## Body effect || 体效应 [2]
+If the source rises above the body, more depletion charge must be supported and the threshold increases. || 源极电位高于体极时需支撑更多耗尽电荷，阈值升高。
+$ V_{TH} = V_{TH0} + γ(√{2Φ_{F} + V_{SB}} − √{2Φ_{F}}) || γ is typically 0.3 to 0.5 V^{1/2}. || γ 典型值 0.3 到 0.5 V^{1/2}。
+It acts as a second transconductance, g_{mb} = g_{m}·γ / (2√{2Φ_{F}+V_{SB}}), usually 10 to 30 % of g_{m}. || 它相当于第二个跨导 g_{mb}，通常是 g_{m} 的 10 到 30 %。
+## Channel-length modulation || 沟长调制 [2]
+The pinched-off gap grows with V_{DS}, shortening the channel, so the current keeps rising slightly. || 夹断区随 V_{DS} 变宽、有效沟长变短，电流仍略增。
+$ I_{D} = \f{1}{2}μC_{ox}\f{W}{L}V_{ov}^{2}(1 + λV_{DS}),   r_{o} ≈ \f{1}{λI_{D}} || λ falls as L grows: longer devices give higher output resistance. || 沟道越长 λ 越小、输出电阻越高。
+## Subthreshold conduction || 亚阈值导通 [2]
+Below threshold the current does not stop; it falls exponentially, like a bipolar transistor. || 低于阈值电流并未消失，而是像双极管那样指数下降。
+$ I_{D} ∝ e^{V_{GS}/(ζV_{T})} || ζ (slope factor) is about 1.2 to 1.5, so 70 to 90 mV per decade of current. || ζ 约 1.2 到 1.5，即每十倍电流 70 到 90 mV。
+This region gives the most g_{m} per ampere and is where low-power analog lives, at the cost of speed. || 这一区域单位电流跨导最大，是低功耗模拟电路的主场，代价是速度。
+## Temperature || 温度 [2]
+Threshold falls by roughly 0.5 to 2 mV/°C (current rises) while mobility falls (current drops). The bias point where they cancel is the zero-temperature-coefficient point. || 阈值约以 0.5 到 2 mV/°C 下降（电流增大），迁移率也下降（电流减小）。两者抵消的偏置点称为零温度系数点。
+@ yt xLyaUzxUs88~E0 284 Lecture 4: Transistor Nonidealities~Lecture video
+rel short what changes at very short L || 极短沟道的变化
+rel cs how r_o limits gain || r_o 如何限制增益
+ref razavi gray
+=== short dev | Short-channel effects | 短沟道效应
+> When the channel is only tens of nanometres long, the drain competes with the gate for control of the channel. || 当沟道只有几十纳米时，漏极开始和栅极争夺对沟道的控制权。
+## The effects || 各种效应 [2]
+| Effect ^^ 效应 | What happens ^^ 现象 | Designer's response ^^ 设计应对 |
+| DIBL ^^ 漏致势垒降低 | V_{TH} falls as V_{DS} rises; r_{o} drops ^^ V_{DS} 升高阈值下降、r_{o} 变小 | Longer L for current sources ^^ 电流源用长沟道 |
+| Velocity saturation ^^ 速度饱和 | Current grows linearly, not as the square ^^ 电流随过驱动近似线性 | Keep overdrive moderate ^^ 过驱动不宜过大 |
+| Mobility degradation ^^ 迁移率退化 | Vertical field slows carriers ^^ 纵向电场使载流子变慢 | Use simulator data ^^ 以仿真数据为准 |
+| Gate leakage ^^ 栅漏电 | Thin oxide tunnels current ^^ 薄氧隧穿漏电 | Thick-oxide devices for capacitors and holding nodes ^^ 电容和保持节点用厚氧管 |
+| Layout-dependent effects ^^ 版图相关效应 | Stress and well edges shift V_{TH} ^^ 应力与阱边缘使阈值偏移 | Identical surroundings, dummies ^^ 相同环境、加虚拟管 |
+$ I_{D,sat} ≈ WC_{ox}(V_{GS}−V_{TH})v_{sat},   g_{m} ≈ WC_{ox}v_{sat} || Full velocity saturation: more current no longer buys more g_{m}. || 完全速度饱和时，加电流不再增加 g_{m}。
+! Intrinsic gain g_{m}r_{o} can be above 100 in long-channel devices and below 10 at minimum length in advanced nodes. This one fact shapes modern analog topologies. || 本征增益 g_{m}r_{o} 在长沟道器件可超过 100，在先进节点最小沟长下可能不到 10。这一事实决定了现代模拟电路的结构。
+@ gain
+@ yt r0MWkg2G3J4~Short Channel Effect (English version)~Lecture video
+rel modern FinFET and nanosheet || FinFET 与纳米片
+rel gainboost recovering gain by circuit tricks || 用电路手段找回增益
+ref razavi sansen murmann
+=== caps dev | MOS capacitances | MOS 管的电容
+> Speed is limited by the charge that must move. A MOSFET has capacitance between every pair of terminals, and it changes with the region. || 速度受限于需要搬运的电荷。MOS 管每两个端子间都有电容，而且随工作区变化。
+## The ones that matter || 重要的几个 [2]
+@ sch moscap~MOS capacitances~MOS 管电容
+| Capacitance ^^ 电容 | Cut-off ^^ 截止 | Triode ^^ 线性区 | Saturation ^^ 饱和区 |
+| C_{GS} | WC_{ov} | WLC_{ox}/2 + WC_{ov} | (2/3)WLC_{ox} + WC_{ov} |
+| C_{GD} | WC_{ov} | WLC_{ox}/2 + WC_{ov} | WC_{ov} |
+| C_{GB} | WLC_{ox} series C_{dep} ^^ WLC_{ox} 串 C_{dep} | ≈ 0 | ≈ 0 |
+| C_{SB}, C_{DB} | junction ^^ 结电容 | junction + channel share ^^ 结电容加沟道分量 | junction ^^ 结电容 |
+C_{ov} is the overlap and fringe capacitance per unit width. || C_{ov} 为单位宽度的交叠与边缘电容。
+## Transit frequency || 特征频率 [2]
+$ f_{T} = \f{g_{m}}{2π(C_{GS}+C_{GD})} ≈ \f{3μV_{ov}}{4πL^{2}} || The speed of the device itself: it rises with overdrive and falls steeply with L (long-channel form). || 器件本身的速度：随过驱动升高、随沟长急剧下降（长沟道公式）。
+! Folding a wide transistor into fingers shares drains between two gates and roughly halves C_{DB}. || 把宽管折成多指，让两个栅共享漏区，可使 C_{DB} 约减半。
+? Which capacitor is the most troublesome in a common-source stage? | C_{GD}, because the stage gain multiplies it at the input (Miller effect). || 共源级中最麻烦的电容是哪个？ | C_{GD}，它在输入端被增益放大（密勒效应）。
+rel millereff why C_GD matters so much || C_GD 为何重要
+rel gmid choosing overdrive for speed || 按速度选过驱动
+ref razavi gray
+=== smallsig dev | The small-signal model | 小信号模型
+> Around a fixed bias point a curved transistor looks like a straight line. That straight line is what we calculate gain with. || 在固定偏置点附近，弯曲的特性近似直线。增益就是用这条直线算的。
+## Two-step method || 两步法 [1]
+1. DC: find the bias currents and voltages with signals off. || 直流：关掉信号，求偏置电流与电压。
+2. AC: replace each transistor by its linear model, short the supplies, open the current sources. || 交流：晶体管换成线性模型，电压源短路、电流源开路。
+@ sch ssm~Low-frequency small-signal model~低频小信号模型
+$ g_{m} = \f{∂I_{D}}{∂V_{GS}} = μC_{ox}\f{W}{L}V_{ov} = √{2μC_{ox}\f{W}{L}I_{D}} = \f{2I_{D}}{V_{ov}} || Three faces of the same number. Use the one whose variables you control. || 同一个量的三种写法，用你能控制的变量那一个。
+$ r_{o} = \f{1}{λI_{D}},   g_{mb} = χg_{m} || Output resistance and body transconductance. || 输出电阻与体跨导。
+## Resistances to know by heart || 必背的电阻 [2]
+| Looking into ^^ 看进哪里 | Resistance ^^ 电阻 |
+| Gate ^^ 栅 | ∞ at DC ^^ 直流下无穷大 |
+| Drain (source grounded) ^^ 漏（源接地） | r_{o} |
+| Source (gate grounded, small drain load) ^^ 源（栅接地、漏端负载小） | 1/(g_{m}+g_{mb}) ∥ r_{o} |
+| Diode-connected device ^^ 二极管接法 | 1/g_{m} ∥ r_{o} |
+| Drain with source resistor R_{S} ^^ 漏（源有电阻 R_{S}） | [1+(g_{m}+g_{mb})r_{o}]R_{S} + r_{o} |
+! With these you can read most circuits by inspection, without writing a single node equation. || 掌握这几条，多数电路无需列节点方程即可直接“看出”结果。
+@ yt HviPXCkrdXg~Razavi Electronics 1, Lec 34, MOS Small-Signal Model, PMOS Device~Behzad Razavi lectures
+rel cs first use of the model || 模型的第一次应用
+rel gmro the general gain lemma || 通用增益定理
+ref razavi gray
+=== gmid dev | The gm/ID method and inversion level | gm/ID 方法与反型程度
+> Instead of guessing with the square law, choose how hard to drive each transistor, then read its width from simulated charts. || 不用平方律瞎猜，而是先决定每个管子“驱动多狠”，再从仿真曲线上读出宽度。
+@ gmid
+## The idea || 思想 [2]
+The ratio g_{m}/I_{D} says how efficiently current becomes transconductance. It also fixes the region, the speed and the minimum saturation voltage. || g_{m}/I_{D} 表示电流变跨导的效率，同时决定工作区、速度和最小饱和电压。
+| g_{m}/I_{D} (1/V) | Region ^^ 区域 | Good for ^^ 适合 |
+| 5 – 10 | Strong inversion ^^ 强反型 | Speed, low-noise current sources ^^ 高速、低噪声电流源 |
+| 10 – 18 | Moderate ^^ 中等反型 | General amplifiers ^^ 一般放大器 |
+| 18 – 28 | Weak ^^ 弱反型 | Lowest power, slow input pairs ^^ 最低功耗、低速输入对 |
+$ IC = \f{I_{D}}{I_{S}},  I_{S} = 2nμC_{ox}V_{T}^{2}\f{W}{L} || The inversion coefficient of the EKV model: below 0.1 weak, above 10 strong. || EKV 模型的反型系数：小于 0.1 为弱反型，大于 10 为强反型。
+## Sizing recipe || 定尺寸步骤 [3]
+1. From gain-bandwidth and load, get g_{m} = 2π·GBW·C_{L}. || 由增益带宽积和负载得 g_{m}=2π·GBW·C_{L}。
+2. Pick g_{m}/I_{D} and L from the charts of g_{m}r_{o} and f_{T}. || 从 g_{m}r_{o} 与 f_{T} 曲线选 g_{m}/I_{D} 和 L。
+3. Current: I_{D} = g_{m} / (g_{m}/I_{D}). || 电流 I_{D}=g_{m}/(g_{m}/I_{D})。
+4. Width: W = I_{D} / (I_{D}/W), read from the same chart. || 宽度 W=I_{D}/(I_{D}/W)，从同一组曲线读。
+## Worked example || 例题 [3]
+GBW = 100 MHz into 2 pF gives g_{m} = 1.26 mS. At g_{m}/I_{D} = 15 the current is 84 µA. If the chart shows I_{D}/W = 8 µA/µm there, W ≈ 10.5 µm. || GBW=100 MHz、负载 2 pF 时 g_{m}=1.26 mS。取 g_{m}/I_{D}=15，电流 84 µA。若曲线给出 I_{D}/W=8 µA/µm，则 W≈10.5 µm。
+@ yt oNDmJ2a3tWI~CMOS Transistor Sizing: Gm/ID Approach, Boris Murmann~Lecture video
+@ yt FrAtUb6qJq0~Lecture 1: Introduction to gm over ID~Lecture video
+rel opdesign1 a full two-stage sizing || 完整两级运放定尺寸
+rel short why charts beat formulas || 为何查表胜过公式
+ref silveira murmann sansen
+=== models dev | Device models and simulation | 器件模型与仿真
+> A simulator is only as good as its model. Know what Level 1, BSIM and the corner files stand for. || 仿真结果只和模型一样好。要知道 Level 1、BSIM 和工艺角文件各代表什么。
+## Model levels || 模型层次 [2]
+| Model ^^ 模型 | Use ^^ 用途 |
+| Level 1 (square law) ^^ 一级模型 | Hand analysis, teaching ^^ 手算与教学 |
+| EKV | Low power, all regions in one equation ^^ 低功耗、全区域统一方程 |
+| BSIM3 / BSIM4 | Planar bulk sign-off ^^ 平面体硅签核 |
+| BSIM-CMG | FinFET and gate-all-around ^^ FinFET 与环栅 |
+| PSP | Compact model used by some foundries ^^ 部分代工厂使用的紧凑模型 |
+## The analyses || 分析类型 [1]
+| Analysis ^^ 分析 | Answers ^^ 回答什么 |
+| DC operating point ^^ 直流工作点 | Is every device biased as intended? ^^ 各管偏置是否正确 |
+| DC sweep ^^ 直流扫描 | Transfer curve, swing, offset ^^ 传输特性、摆幅、失调 |
+| AC | Gain and bandwidth around one point ^^ 某工作点的增益带宽 |
+| Stability (stb) ^^ 稳定性分析 | Loop gain and phase margin ^^ 环路增益与相位裕度 |
+| Noise ^^ 噪声 | Output and input-referred noise ^^ 输出与输入参考噪声 |
+| Transient ^^ 瞬态 | Large-signal behaviour, slew, start-up ^^ 大信号、压摆、启动 |
+| PSS / PNoise | Periodic circuits: oscillators, switched capacitor ^^ 周期电路：振荡器、开关电容 |
+! AC analysis linearises the circuit. It will happily report 80 dB of gain from a circuit that is stuck at a rail. || AC 分析是线性化的，即使电路卡在电源轨上，它也可能报出 80 dB 增益。
+rel pvt corners and Monte Carlo || 工艺角与蒙特卡洛
+rel verify the full checklist || 完整检查单
+ref baker razavi
+=== modern dev | FinFET and nanosheet for analog | 模拟视角下的 FinFET 与纳米片
+> Wrapping the gate around the channel restores control, but width now comes in fixed steps and heat and parasitics get harder. || 让栅包住沟道能恢复控制力，但宽度只能按固定台阶取值，发热与寄生也更棘手。
+@ viz3d finfet,gaa~FinFET and nanosheet~FinFET 与纳米片
+## What changes for analog || 对模拟的变化 [3]
+| Item ^^ 项目 | Effect ^^ 影响 |
+| Quantised width ^^ 宽度量化 | W is a number of fins; size with series and parallel units ^^ W 是鳍的个数，细调靠串并联 |
+| Better electrostatics ^^ 静电控制好 | Higher g_{m}r_{o}, small body effect ^^ g_{m}r_{o} 更高、体效应小 |
+| Short allowed lengths ^^ 可用沟长受限 | Long devices are built by stacking short ones ^^ 长沟道靠短管串联 |
+| Parasitic R and C ^^ 寄生电阻电容 | Much of the speed is lost in wires and contacts ^^ 大量速度损失在连线和接触上 |
+| Self-heating ^^ 自热 | Narrow fins trap heat; affects matching and reliability ^^ 窄鳍散热差，影响匹配与可靠性 |
+| Layout rules ^^ 版图规则 | Rigid grids and required dummies ^^ 网格严格、必须加虚拟单元 |
+| Voltage ^^ 电压 | Core supplies near or below 0.8 V: cascoding is hard ^^ 核心电压约 0.8 V 或更低，级联困难 |
+Gate-all-around nanosheets go one step further: the gate surrounds each sheet, and sheet width can be chosen from a menu. || 环栅纳米片更进一步：栅四面包住每层硅片，片宽可在若干档中选。
+! High-voltage analog blocks often use the thick-oxide I/O devices of the same process. || 高压模拟模块常使用同一工艺中的厚氧 I/O 器件。
+@ yt KdBJTqx4Y64~Nanoscale FinFET Technology for Circuit Designers, Dr. Alvin Loke~Talk
+@ yt kL4wiiLxQ50~Why FinFETs? Part 1~Lecture video
+rel short the problem FinFET solves || FinFET 解决的问题
+rel matchlayout matching on rigid grids || 网格约束下的匹配
+ref razavi loke
+=== passives dev | Resistors, capacitors, inductors and BJTs | 电阻、电容、电感与双极管
+> A CMOS process gives more than transistors. Knowing how each passive behaves is half of accurate design. || CMOS 工艺给的不只是晶体管。弄清每种无源器件的特性，精密设计就成功了一半。
+@ viz3d passives~MOM capacitor and unit-segment resistor~MOM 电容与分段电阻
+@ viz3d pnp~The vertical PNP inside CMOS~CMOS 里的纵向 PNP
+## Resistors || 电阻 [1]
+| Type ^^ 类型 | Sheet resistance ^^ 方阻 | Notes ^^ 特点 |
+| Unsilicided poly ^^ 非硅化多晶 | 100 Ω – 2 kΩ/□ | The usual precision choice ^^ 常用精密电阻 |
+| Diffusion, well ^^ 扩散/阱电阻 | 50 Ω – 1 kΩ/□ | Voltage-dependent ^^ 随电压变化 |
+| Metal ^^ 金属 | < 0.1 Ω/□ | Current sensing ^^ 电流检测 |
+Absolute values move by about ±15 to 25 %, but ratios of identical units can match to about 0.1 %. Design with ratios. || 绝对值偏差约 ±15 到 25 %，但相同单元之比可匹配到约 0.1 %。要用比例做设计。
+## Capacitors || 电容 [1]
+| Type ^^ 类型 | Density ^^ 密度 | Notes ^^ 特点 |
+| MOM (finger) ^^ 叉指金属电容 | ~1–5 fF/µm² | Free with the metal stack, linear ^^ 只用金属层、线性好 |
+| MIM | ~1–4 fF/µm² | Extra mask, very linear ^^ 需额外掩模、线性极好 |
+| MOS capacitor ^^ MOS 电容 | ~5–15 fF/µm² | Densest but voltage-dependent and leaky ^^ 密度最高但随电压变化且漏电 |
+## Inductors and bipolar transistors || 电感与双极管 [2]
+On-chip spirals of about 0.1 to 10 nH with quality factor 5 to 20 serve RF and LC oscillators. The parasitic PNP (p⁺ emitter, n-well base, substrate collector) gives the bandgap its accurate base-emitter voltage. || 片上螺旋电感约 0.1 到 10 nH、品质因数 5 到 20，用于射频与 LC 振荡器。寄生 PNP（p⁺ 发射极、n 阱基区、衬底集电极）为带隙提供精确的基射电压。
+$ R = R_{□}\f{L}{W} + 2R_{contact} || Count squares, then add the contacts. || 数方块数，再加接触电阻。
+rel bgr uses the PNP || 用到 PNP
+rel lcvco uses the inductor || 用到电感
+rel matchlayout drawing matched ratios || 画匹配比例
+ref hastings razavi

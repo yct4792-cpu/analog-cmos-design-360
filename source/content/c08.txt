@@ -1,0 +1,272 @@
+=== layout phys | Analog layout basics | 模拟版图基础
+> The drawing is part of the circuit: wires have resistance and capacitance, and neighbours change devices. || 版图本身就是电路的一部分：连线有电阻电容，邻居会改变器件。
+@ viz3d chip~Floorplan of an integrated block~集成模块的平面布局
+## Essentials || 要点 [1]
+- Use multiple fingers and unit cells. || 用多指和单位单元。
+- Put as many contacts and vias as fit. || 接触孔和通孔尽量多打。
+- Size wires for current density and IR drop. || 按电流密度和压降定线宽。
+- Separate noisy digital from quiet analog, with guard rings. || 噪声数字与安静模拟分开并加保护环。
+- Plan supply, ground and signal routing before drawing devices. || 先规划电源、地和信号走线再画器件。
+| Check ^^ 检查 | Meaning ^^ 含义 |
+| DRC | Manufacturing rules ^^ 制造规则 |
+| LVS | Layout matches schematic ^^ 版图与原理图一致 |
+| PEX | Extract parasitic R, C ^^ 提取寄生 |
+| ERC, antenna, density ^^ 电气、天线、密度 | Reliability and process rules ^^ 可靠性与工艺规则 |
+@ yt ez3uJ4Cm6uk~05: Analog Layout concepts and matching~Lecture video
+@ yt thoMqk1DO9Y~Lecture 36: Basics of analog layout and concluding remarks~Lecture video
+@ yt a2kUg5QRavU~Your Analog Layout Passed DRC & LVS, but can it still fail?~Video
+rel matchlayout matching patterns || 匹配图案
+ref hastings saint
+=== matchlayout phys | Layout for matching | 匹配版图
+> Make the two devices see exactly the same world. || 让两个器件看到完全相同的世界。
+@ viz3d centroid~Common-centroid pair with dummies~带虚拟器件的共质心对管
+| Rule ^^ 规则 | Why ^^ 原因 |
+| Same unit size, same orientation ^^ 同单元尺寸、同方向 | Implant angle and mobility depend on direction ^^ 注入角与迁移率与方向有关 |
+| Common centroid or interdigitation ^^ 共质心或叉指 | Cancels linear gradients ^^ 抵消线性梯度 |
+| Dummy devices at the edges ^^ 边缘加虚拟器件 | Equal etching and stress ^^ 刻蚀与应力一致 |
+| Away from well edges and STI differences ^^ 远离阱边缘 | Well-proximity and stress effects ^^ 阱邻近与应力效应 |
+| Symmetric routing and coupling ^^ 走线与耦合对称 | Equal parasitics ^^ 寄生一致 |
+| Away from hot power devices ^^ 远离发热功率管 | Temperature gradient ^^ 温度梯度 |
+| No metal asymmetry over gates ^^ 栅上金属覆盖对称 | Hydrogen anneal differences ^^ 氢退火差异 |
+ABBA / BAAB is the classic two-by-four pattern; interdigitation (ABAB) suits long rows. || ABBA/BAAB 是经典的二乘四图案；叉指 ABAB 适合长排。
+@ yt qkKQmtxG_7A~Interdigitation vs Common Centroid Matching~Video
+@ yt gvxbSRf7biA~AnalogIC EDA4: Common Centroid Layout I~Lecture video
+@ yt 9uHE1w8i2NQ~AnalogIC EDA4: Common Centroid Layout II~Lecture video
+rel mismatch the statistics || 统计规律
+ref hastings pelgrom
+=== parasitics phys | Parasitics, noise coupling and IR drop | 寄生、噪声耦合与压降
+> Signals leak through capacitance, substrate and shared resistance. || 信号会经电容、衬底和公共电阻串扰。
+$ V = IR,   ΔV = L\f{di}{dt},   I = C\f{dv}{dt} || The three ways an aggressor reaches a victim. || 干扰源影响受害者的三条途径。
+| Path ^^ 路径 | Cure ^^ 对策 |
+| Capacitive coupling ^^ 电容耦合 | Spacing, shields, differential routing ^^ 间距、屏蔽、差分走线 |
+| Substrate noise ^^ 衬底噪声 | Guard rings, deep n-well, distance ^^ 保护环、深 n 阱、距离 |
+| Shared ground resistance ^^ 公共地电阻 | Star connection, Kelvin sense ^^ 星形连接、开尔文取样 |
+| Supply bounce ^^ 电源弹跳 | Decoupling capacitors, separate pins ^^ 去耦电容、独立引脚 |
+| Package inductance ^^ 封装电感 | Several pins or bumps in parallel ^^ 多引脚/凸点并联 |
+rel biasdist sensitive bias lines || 敏感偏置线
+ref hastings
+=== latchup phys | Latch-up and guard rings | 闩锁与保护环
+> CMOS hides a parasitic thyristor between its wells. Trigger it and the supply is shorted until power is removed. || CMOS 阱之间藏着寄生晶闸管，一旦触发，电源被短路，直到断电。
+@ viz3d latchcross~Cross-section with the parasitic bipolar pair~带寄生双极管对的剖面
+## Mechanism || 机理 [2]
+A vertical PNP and a lateral NPN feed each other's base through the well and substrate resistances. When the product of their gains exceeds one the loop latches. || 纵向 PNP 与横向 NPN 经阱电阻和衬底电阻互相供给基极电流；增益之积大于 1 即锁定。
+## Prevention || 预防 [2]
+- Frequent well and substrate taps lower the resistance. || 密集的阱/衬底接触降低电阻。
+- Guard rings collect injected carriers, especially around I/O and power devices. || 保护环收集注入载流子，I/O 与功率管周围尤其需要。
+- Keep NMOS and PMOS apart near pads. || 焊盘附近 NMOS 与 PMOS 拉开距离。
+- Sequence supplies and limit injection from pins. || 控制上电顺序、限制引脚注入电流。
+! Test standards such as JEDEC JESD78 apply a current or over-voltage to each pin. || JEDEC JESD78 等标准对每个引脚施加电流或过压进行测试。
+rel esd related protection || 相关保护
+ref hastings jesd78
+=== esd phys | ESD protection | 静电防护
+> A touch can put thousands of volts on a pin. Give that charge an easy path around the delicate gates. || 一次触摸可能在引脚上加几千伏。要给电荷一条绕开脆弱栅极的通路。
+@ sch esdsch~Dual diodes and a supply clamp~双二极管加电源钳位
+| Model ^^ 模型 | Represents ^^ 代表 |
+| Human-body model (HBM) ^^ 人体模型 | 100 pF through 1.5 kΩ ^^ 100 pF 经 1.5 kΩ |
+| Charged-device model (CDM) ^^ 器件带电模型 | The chip itself discharging, very fast ^^ 芯片自身快速放电 |
+| IEC 61000-4-2 | System-level zaps at the connector ^^ 系统级接口放电 |
+## Elements || 元件 [2]
+- Diodes to VDD and VSS steer current to the rails. || 到 VDD 和 VSS 的二极管把电流导向电源轨。
+- A power clamp (triggered big NMOS) shorts VDD to VSS during a zap. || 电源钳位（触发的大 NMOS）在放电时短接 VDD-VSS。
+- Secondary protection: series resistor and small clamp before a gate. || 二级保护：栅前串电阻加小钳位。
+- Capacitance of protection limits high-speed and RF pins. || 保护器件电容限制高速与射频引脚。
+@ yt Z8RXjBBgM8E~Live Lecture Series #2: Designing ESD Safe Circuits~Talk
+@ yt qwIkLLxTdhk~ESD and input/output protection circuits~Lecture video
+@ yt XMVT71sXfgg~FDSOI and FinFET solutions for ESD and analog I/Os, Koen Verhaege~Talk
+rel io the pads it protects || 被保护的焊盘
+ref amerasekera
+=== pvt phys | PVT corners and Monte Carlo | PVT 工艺角与蒙特卡洛
+> Every chip is a little different and every customer's conditions differ. Design for the whole spread. || 每颗芯片都略有不同，每个用户的工况也不同。要为整个分布设计。
+@ cornerlab
+| Axis ^^ 维度 | Typical range ^^ 常见范围 |
+| Process ^^ 工艺 | TT, FF, SS, FS, SF, plus R and C corners ^^ 及电阻电容角 |
+| Voltage ^^ 电压 | ±5 to ±10 % |
+| Temperature ^^ 温度 | −40 to 125 °C (wider for automotive) ^^ 车规更宽 |
+| Local mismatch ^^ 局部失配 | Monte Carlo, hundreds to thousands of runs ^^ 蒙特卡洛数百到数千次 |
+$ yield ↔ kσ: 3σ ≈ 99.73 %, 6σ ≈ 2 ppb (two-sided) || Choose the sigma target by how many copies are on a chip and how many chips are sold. || 按单片复制数量和出货量选 σ 目标。
+! The worst corner for one spec is often the best for another: SS cold for speed, FF hot for leakage. || 某指标最差的角往往对另一指标最好：慢角低温看速度，快角高温看漏电。
+@ yt jsw2bRVUPeE~How to run a Monte Carlo simulation in Cadence~Video
+@ yt 2Y4ixRzZqPs~CMOS process variation and process corner analysis in Cadence, part 2~Video
+rel mismatch local variation || 局部变化
+rel verify the checklist || 检查单
+ref razavi
+=== reliab phys | Reliability: ageing and electromigration | 可靠性：老化与电迁移
+> A circuit must still work after ten years of heat, voltage and current. || 电路在经受十年的热、压、流之后仍须正常工作。
+| Mechanism ^^ 机制 | What degrades ^^ 退化内容 | Design response ^^ 设计应对 |
+| NBTI / PBTI | V_{TH} drifts under gate bias and heat ^^ 栅偏压加高温使阈值漂移 | Symmetric stress, margin ^^ 对称应力、留裕量 |
+| Hot-carrier injection ^^ 热载流子 | g_{m} and V_{TH} under high V_{DS} ^^ 高 V_{DS} 下退化 | Longer L, lower V_{DS} ^^ 长沟道、降 V_{DS} |
+| TDDB | Oxide breakdown ^^ 氧化层击穿 | Keep voltages within rating, including transients ^^ 含瞬态都在额定内 |
+| Electromigration ^^ 电迁移 | Metal voids ^^ 金属空洞 | Width and via rules ^^ 线宽与通孔规则 |
+| Self-heating ^^ 自热 | Local temperature rise ^^ 局部升温 | Thermal check in FinFET and power ^^ FinFET 与功率器件热检查 |
+! A comparator or pair held with a large difference during idle time ages unevenly and gains offset. Balance it in power-down. || 空闲时长期承受大差压的比较器或差分对会不均匀老化、产生失调，关断时应使其平衡。
+rel thermalx temperature || 温度
+ref jedec maricau
+=== verify phys | Verification: the checklist | 验证检查单
+> Simulate what can kill the chip, not only what appears on the specification. || 仿真那些能让芯片报废的情形，而不只是指标表上的项目。
+| Check ^^ 检查 | Conditions ^^ 条件 |
+| Operating point and saturation margins ^^ 工作点与饱和裕量 | All corners ^^ 全部工艺角 |
+| Gain, bandwidth, phase and gain margin ^^ 增益带宽与裕度 | All corners, all loads ^^ 全角全负载 |
+| Transient and settling ^^ 瞬态建立 | Small and large steps ^^ 大小阶跃 |
+| Noise, PSRR, CMRR | With Monte Carlo ^^ 结合蒙特卡洛 |
+| Offset and matching ^^ 失调匹配 | Monte Carlo ^^ 蒙特卡洛 |
+| Start-up and power-down ^^ 启动与关断 | Ramps 1 µs to 10 ms, pre-biased nodes ^^ 各种上电斜率 |
+| Overstress and ageing ^^ 过压与老化 | Every device terminal ^^ 每个端子 |
+| Post-layout ^^ 版图后 | Extracted parasitics ^^ 含寄生提取 |
+| Interfaces ^^ 接口 | Levels, polarity, default states of control bits ^^ 电平、极性、控制位默认值 |
+! Many silicon bugs are simple: a wrong polarity, a floating node in power-down, a missing level shifter. || 很多硅片缺陷很朴素：极性接反、关断时节点悬空、漏了电平转换。
+rel silicon after tape-out || 流片之后
+ref razavi
+=== silicon phys | Silicon bring-up and measurement | 硅后调试与测试
+> The first measurement is rarely what you expected. Plan how to look inside before you tape out. || 第一次测量很少符合预期。流片前就要想好怎么看到内部。
+## Plan for test || 可测性规划 [2]
+- Test multiplexer for internal voltages and currents || 内部电压电流的测试复用器
+- Trim bits with sensible default codes || 默认值合理的修调位
+- Ability to bypass or override each block || 每个模块可旁路或强制
+- Spare devices for metal fixes || 预留备用器件做金属修改
+## Debug order || 调试顺序 [2]
+1. Supplies and currents, unpowered checks first. || 先做不上电检查，再看电源与电流。
+2. Reference and bias. || 基准与偏置。
+3. Clocks and digital controls. || 时钟与数字控制。
+4. Blocks one at a time, then the chain. || 逐个模块，再整链。
+5. Sweep voltage and temperature to find the edge. || 扫电压温度找边界。
+| Instrument ^^ 仪器 | Measures ^^ 测量 |
+| Oscilloscope ^^ 示波器 | Waveforms, jitter ^^ 波形与抖动 |
+| Spectrum analyser ^^ 频谱仪 | Noise, spurs, phase noise ^^ 噪声、杂散、相噪 |
+| Network analyser ^^ 网络分析仪 | Gain, impedance, loop response ^^ 增益、阻抗、环路 |
+| Source-measure unit ^^ 源表 | I-V, leakage ^^ I-V 与漏电 |
+rel verify before tape-out || 流片前
+ref razavi
+=== thermalx phys | Power, heat and temperature behaviour | 功耗、热与温度特性
+> Power becomes heat, and heat changes every device parameter. || 功耗变成热，热又改变所有器件参数。
+$ T_{J} = T_{A} + P·θ_{JA} || Junction temperature from power and package thermal resistance. || 由功耗与封装热阻求结温。
+| Parameter ^^ 参数 | With rising temperature ^^ 温度升高时 |
+| Mobility ^^ 迁移率 | Falls ^^ 下降 |
+| V_{TH} | Falls ^^ 下降 |
+| V_{BE} | Falls about 2 mV/°C ^^ 约 −2 mV/°C |
+| Leakage ^^ 漏电 | Rises exponentially ^^ 指数上升 |
+| Thermal noise ^^ 热噪声 | Rises with absolute temperature ^^ 随绝对温度增大 |
+| Metal resistance ^^ 金属电阻 | Rises about 0.4 %/°C (copper) ^^ 铜约 +0.4 %/°C |
+rel pvt corners || 工艺角
+ref gray
+
+=== capspec cap | Capstone 1: a sensor readout, from need to specs | 结业项目 1：传感器读出链的指标
+> Put everything together: a bridge sensor gives millivolts, and the chip must deliver an accurate digital number. || 把所学串起来：桥式传感器输出毫伏级信号，芯片要给出准确的数字结果。
+@ viz3d flow_afe~The chain, block by block~一块一块搭出信号链
+@ sch chainblk~Signal chain~信号链
+## The need || 需求 [1]
+Differential sensor signal ±10 mV, bandwidth 1 kHz, common mode 0.9 V, supply 1.8 V, 12-bit result, offset below 50 µV after calibration, power below 1 mW. || 差分传感信号 ±10 mV，带宽 1 kHz，共模 0.9 V，电源 1.8 V，12 位结果，校准后失调小于 50 µV，功耗小于 1 mW。
+## From need to block specs || 从需求到模块指标 [2]
+| Item ^^ 项目 | Derivation ^^ 推导 | Value ^^ 结果 |
+| Gain ^^ 增益 | ±10 mV to ±0.8 V | 80 |
+| LSB at ADC ^^ ADC 端 LSB | 1.6 V / 4096 | 391 µV |
+| LSB at input ^^ 输入端 LSB | 391 µV / 80 | 4.9 µV |
+| Input noise ^^ 输入噪声 | Below LSB/2 in 1 kHz ^^ 1 kHz 内小于半 LSB | < 2.4 µVrms |
+| Noise density ^^ 噪声密度 | 2.4 µV / √{1.57 kHz} | < 60 nV/√Hz |
+| Sample rate ^^ 采样率 | Well above 2 kHz; choose 20 kS/s ^^ 远高于 2 kHz | 20 kS/s |
+| Gain accuracy ^^ 增益精度 | Capacitor or resistor ratio, loop gain above 80 dB ^^ 用比值，环路增益>80 dB | 0.1 % |
+! The noise line shows that flicker noise and offset dominate at 1 kHz, so the front end must chop. || 噪声预算表明 1 kHz 内闪烁噪声与失调占主导，前端必须斩波。
+rel capdevice characterise the devices || 器件表征
+rel capbias then the bias || 然后是偏置
+ref razavi
+=== capdevice cap | Capstone 2: characterise the transistors | 结业项目 2：晶体管表征
+> Before sizing anything, measure in simulation what the process gives. || 定尺寸之前，先用仿真量出工艺能给什么。
+## Sweeps to run || 要跑的扫描 [2]
+For NMOS and PMOS, at several L, sweep V_{GS} and record: || 对 NMOS 与 PMOS、多个 L，扫 V_{GS} 记录：
+1. g_{m}/I_{D} against current density I_{D}/W. || g_{m}/I_{D} 对电流密度 I_{D}/W。
+2. Intrinsic gain g_{m}r_{o} against g_{m}/I_{D}. || 本征增益 g_{m}r_{o} 对 g_{m}/I_{D}。
+3. f_{T} against g_{m}/I_{D}. || f_{T} 对 g_{m}/I_{D}。
+4. V_{dsat} and V_{TH} across corners. || 各工艺角的 V_{dsat} 与 V_{TH}。
+5. Noise density and 1/f corner for a reference size. || 参考尺寸的噪声密度与 1/f 转折。
+@ gmid
+@ gain
+| Role in this design ^^ 本设计中的角色 | g_{m}/I_{D} | L |
+| Input pair ^^ 输入对 | 20–24 (weak) ^^ 弱反型 | 0.5 µm |
+| Mirrors and current sources ^^ 镜像与电流源 | 8–12 | 1–2 µm |
+| Second stage ^^ 第二级 | 14–16 | 0.35 µm |
+| Switches ^^ 开关 | triode ^^ 线性区 | minimum ^^ 最小 |
+@ yt DYwEo9ITglE~Lecture 19: Look-up table based design of analog circuits (gm/ID), example in Spectre~Lecture video
+@ yt jydYUvFOUik~Session 2.1: Design of a CS amplifier using gm/ID~Lecture video
+rel capota use the charts || 使用这些曲线
+ref murmann silveira
+=== capbias cap | Capstone 3: reference and bias | 结业项目 3：基准与偏置
+> Build the foundation first: a bandgap, a master current and mirrors for every block. || 先打地基：带隙基准、主电流，以及给各模块的镜像。
+@ sch bgr~The reference~基准
+@ sch biasfan~Bias fan-out~偏置分配
+| Output ^^ 输出 | Value ^^ 数值 | Used by ^^ 使用者 |
+| V_{REF} | 1.2 V, buffered to 1.6 V full scale ^^ 缓冲到 1.6 V 满量程 | ADC |
+| V_{CM} | 0.9 V | Amplifiers ^^ 放大器 |
+| I_{BIAS} | 2 µA master ^^ 主电流 | All mirrors ^^ 全部镜像 |
+## Checklist || 检查单 [2]
+- Start-up across ramps and corners || 各斜率与工艺角下启动
+- Temperature coefficient below 30 ppm/°C after trim || 修调后温漂小于 30 ppm/°C
+- Reference noise filtered below the input noise budget || 基准噪声滤到输入噪声预算之下
+- Reference buffer can recharge the SAR array within a bit period || 基准缓冲能在一个位周期内给 SAR 阵列补电
+rel bgr bandgap theory || 带隙理论
+rel betamult current generation || 电流产生
+ref razavi
+=== capota cap | Capstone 4: the amplifier | 结业项目 4：放大器
+> A low-noise chopped two-stage amplifier, sized from the noise budget. || 一个斩波两级低噪放大器，按噪声预算定尺寸。
+@ sch twostage~The amplifier core~放大器内核
+@ opamplab
+## Sizing from noise || 由噪声定尺寸 [3]
+Instrumentation structure with two amplifiers at the input. Allow 40 nV/√Hz for one amplifier. Thermal noise 8kTγ/g_{m}·(1+g_{m3}/g_{m1}) with γ = 0.7 and factor 1.5: g_{m1} ≥ 8×4.14e−21×0.7×1.5/(40e−9)² = 22 µS. || 输入端两放大器构成仪表结构，单个允许 40 nV/√Hz。取 γ=0.7、系数 1.5：g_{m1}≥22 µS。
+1. Choose g_{m1} = 40 µS for margin: at g_{m}/I_{D} = 22, I_{D} = 1.8 µA per side. || 留裕量取 g_{m1}=40 µS：g_{m}/I_{D}=22 时每边 1.8 µA。
+2. Chop at 20 kHz, above the flicker corner. || 斩波频率 20 kHz，高于闪烁转折。
+3. C_{c} = 5 pF gives GBW = 40 µS/(2π×5 pF) = 1.3 MHz, enough for gain 80 at 1 kHz with loop gain about 16 at signal band. || C_{c}=5 pF 时 GBW=1.3 MHz。
+4. Loop gain at 1 kHz is only 1.3 MHz/(80×1 kHz) ≈ 16: gain error 6 %. Too little for 0.1 %. || 1 kHz 处环路增益仅约 16，增益误差 6 %，达不到 0.1 %。
+5. Fix: split the gain (×10 then ×8), giving loop gains near 130 and 160, or use a higher-gain three-stage core; finish with calibration of the residual gain error. || 改进：分两级（×10 再 ×8），环路增益约 130 和 160；或用三级高增益内核；残余增益误差靠校准。
+! This is what real design looks like: the first estimate fails a spec and the architecture changes. || 真实设计就是这样：初算有指标不过，架构随之调整。
+| Block ^^ 模块 | Current ^^ 电流 |
+| Two input amplifiers ^^ 两个输入放大器 | 2 × 25 µA |
+| Second gain stage ^^ 第二增益级 | 20 µA |
+| Reference and bias ^^ 基准与偏置 | 30 µA |
+| ADC and buffer ^^ ADC 与缓冲 | 100 µA |
+| Total at 1.8 V ^^ 1.8 V 总功耗 | 200 µA ≈ 0.36 mW |
+rel cancel chopping || 斩波
+rel cappga closing the loop || 闭环
+ref wu2013 razavi
+=== cappga cap | Capstone 5: gain stage and anti-alias filter | 结业项目 5：增益级与抗混叠滤波
+> Set the gain with ratios, keep the common mode in place and limit the band before sampling. || 用比值定增益，保持共模，并在采样前限带。
+@ sch inamp~Three-op-amp instrumentation amplifier~三运放仪表放大器
+$ A = (1 + \f{2R_{F}}{R_{G}})·\f{R_{4}}{R_{3}} || Classic three-op-amp form: the first stage gives the gain with high input impedance, the second removes common mode. || 经典三运放结构：第一级提供增益与高输入阻抗，第二级去掉共模。
+## Filter || 滤波器 [2]
+A second-order low-pass at 2 kHz attenuates 18 kHz (the first alias region at 20 kS/s) by about 38 dB and the chopping ripple with it. || 2 kHz 二阶低通在 18 kHz（20 kS/s 的首个混叠区）衰减约 38 dB，并抑制斩波纹波。
+- Resistor loading of the amplifier output must be included in gain and power. || 电阻对放大器输出的负载要计入增益和功耗。
+- Resistor noise: 1 kΩ is 4 nV/√Hz, so keep R_{G} a few kΩ. || 电阻噪声：R_{G} 取几 kΩ 即可。
+- Use unit resistors for ratios. || 比例用单位电阻实现。
+rel filt filter types || 滤波器类型
+rel capadc then digitise || 然后数字化
+ref razavi schaumann
+=== capadc cap | Capstone 6: the SAR ADC | 结业项目 6：SAR ADC
+> A 12-bit SAR at 20 kS/s closes the chain. || 一个 20 kS/s 的 12 位 SAR 收尾。
+@ sar
+@ sch saradc~SAR loop~SAR 环路
+## Sizing || 定尺寸 [3]
+1. kT/C: need kT/C below Δ²/12 = (391 µV)²/12 = 1.27e−8 V², so C ≥ 0.33 pF. || kT/C：需 C≥0.33 pF。
+2. Matching usually wants more: choose 4 pF total, unit of about 2 fF in a split array or 1 fF × 4096. || 匹配往往要求更大：总电容取 4 pF。
+3. Comparator noise below about 100 µVrms (quarter LSB) and offset removed by calibration or auto-zero. || 比较器噪声低于约 100 µVrms，失调靠校准或自动归零。
+4. Timing: 50 µs per sample leaves plenty of time: 1 µs per bit and 38 µs sampling. || 时序：每样本 50 µs，很宽裕。
+5. Reference: the array draws charge each bit; give V_{REF} a buffer or a large decoupling capacitor. || 基准：阵列每位都取电荷，V_{REF} 需缓冲或大去耦。
+| Check ^^ 检查 | Target ^^ 目标 |
+| ENOB | > 11 bit |
+| DNL / INL | < ±0.5 / ±1 LSB |
+| Power ^^ 功耗 | < 50 µW for the ADC core ^^ 核心小于 50 µW |
+rel sar theory || 理论
+rel capverify sign-off || 签核
+ref mccreary
+=== capverify cap | Capstone 7: integrate and verify | 结业项目 7：集成与验证
+> The blocks passed alone. Now check the joints between them. || 单个模块通过了，现在检查它们之间的接缝。
+| Interface ^^ 接口 | Question ^^ 问题 |
+| Sensor to input ^^ 传感器到输入 | Source resistance, ESD leakage, chopping charge injection ^^ 源电阻、ESD 漏电、斩波电荷注入 |
+| Amplifier to filter ^^ 放大器到滤波器 | Drive strength and stability with load ^^ 带载驱动与稳定 |
+| Filter to ADC ^^ 滤波器到 ADC | Kickback and settling in the sampling window ^^ 回踢与采样窗口建立 |
+| Reference to ADC ^^ 基准到 ADC | Droop per bit ^^ 每位跌落 |
+| Clocks ^^ 时钟 | Chop and sample clocks synchronous so ripple aliases to DC or a notch ^^ 斩波与采样同步 |
+| Power-up order ^^ 上电顺序 | Bias, reference, amplifiers, then conversion ^^ 偏置、基准、放大器、最后转换 |
+## Budget roll-up || 预算汇总 [3]
+Add noise as squares and offsets as squares at the input, and gain errors as ratios. Compare with the specification at the worst corner, then decide what calibration must remove. || 噪声、失调在输入端按平方和，增益误差按比例汇总；在最差工艺角与指标比对，再决定哪些靠校准去除。
+! All numbers in this capstone are hand estimates for learning. They have not been simulated on a real process. || 本结业项目的所有数值为教学手算估值，未在真实工艺上仿真。
+@ yt gqVwUhRU2OQ~Democratizing IC Design (open-source tools talk)~Talk
+rel verify the general checklist || 通用检查单
+rel flow the design loop || 设计循环
+ref razavi

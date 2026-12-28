@@ -1,0 +1,192 @@
+=== switch sc | The MOS switch | MOS 开关
+> A transistor in triode passes charge, but not perfectly: its resistance changes with signal and it leaves charge behind when it opens. || 线性区晶体管能传电荷但不完美：导通电阻随信号变化，断开时还会留下电荷。
+@ sch tgate~Transmission gate~传输门
+$ R_{on} = \f{1}{μC_{ox}(W/L)(V_{DD}−V_{in}−V_{TH})} || An NMOS switch stops conducting near VDD − V_{TH}. A PMOS in parallel covers the top. || NMOS 开关在接近 VDD−V_{TH} 时不导通；并联 PMOS 覆盖高端。
+## Three errors at turn-off || 关断时的三种误差 [2]
+| Error ^^ 误差 | Cause ^^ 原因 | Cure ^^ 对策 |
+| Charge injection ^^ 电荷注入 | Channel charge leaves onto the capacitor ^^ 沟道电荷流到电容上 | Bottom-plate sampling, dummy switch ^^ 下极板采样、虚拟开关 |
+| Clock feedthrough ^^ 时钟馈通 | Overlap capacitance couples the clock edge ^^ 交叠电容耦合时钟沿 | Differential, smaller switch ^^ 差分、小开关 |
+| kT/C noise ^^ 噪声 | Switch resistance noise frozen on C ^^ 电阻噪声被冻结在电容上 | Bigger C ^^ 增大电容 |
+$ Q_{ch} = WLC_{ox}(V_{DD}−V_{in}−V_{TH}) || Depends on the input, so it adds distortion, not just offset. || 与输入有关，带来失真而不只是失调。
+@ yt wSPNxCn2gzM~Advanced Analog IC Design, Lecture 2: Switched-Capacitor Circuits~Lecture video
+rel sh the sampling circuit || 采样电路
+rel bootstrap constant resistance || 恒定电阻
+ref razavi johns
+=== sh sc | Sample and hold | 采样保持
+> Catch the input value on a capacitor and hold it still while something else measures it. || 把输入值抓到电容上保持住，让后级去测量。
+@ sampling
+$ f_{−3dB} = \f{1}{2πR_{on}C},   t_{acq} ≈ (N+1)·ln2·R_{on}C || Time to settle to half an LSB of N bits. || 建立到 N 位半个 LSB 所需时间。
+$ SNR_{jitter} = −20·log_{10}(2πf_{in}σ_{t}) || Clock jitter limit: 1 ps at 100 MHz gives 64 dB. || 时钟抖动极限：100 MHz 输入、1 ps 抖动约 64 dB。
+## Bottom-plate sampling || 下极板采样 [3]
+Open a switch on the ground side of the capacitor slightly earlier. Its charge is independent of the input, and the later opening of the input switch can then no longer change the held charge. || 先稍早断开电容接地侧开关：它注入的电荷与输入无关；之后输入开关断开时已无法改变保持的电荷。
+@ yt vJb5U17Ry0Q~Sample & Hold and Switched Capacitor Circuits~Lecture video
+@ yt WWwDGFx1Z08~Lecture 5: Switched Capacitor Circuits and Discrete Time~Lecture video
+rel ktc the noise floor || 噪声底
+rel sar first user || 首要使用者
+ref razavi abo
+=== bootstrap sc | Bootstrapped switch | 栅压自举开关
+> Ride the gate on top of the input so V_{GS}, and therefore R_{on}, stays constant. || 让栅电压骑在输入之上，使 V_{GS} 和导通电阻保持恒定。
+@ sch bootsw~Bootstrap principle~自举原理
+1. While off, charge a capacitor to VDD. || 关断期间把电容充到 VDD。
+2. While on, place that capacitor between source and gate. || 导通期间把电容接在源与栅之间。
+3. V_{GS} ≈ VDD whatever the input is. || 无论输入多少，V_{GS}≈VDD。
++ Much better linearity at high input frequency || 高输入频率下线性度大幅改善
+~ Parasitics reduce the boost; reliability of oxide voltages must be checked || 寄生电容削弱自举；需检查栅氧电压可靠性
+rel linear distortion || 失真
+ref abo
+=== scamp sc | Switched-capacitor amplifiers | 开关电容放大器
+> Move charge between capacitors: the gain is a capacitor ratio, which matches far better than any resistor or g_{m}. || 在电容间搬电荷：增益是电容比，匹配远胜任何电阻或 g_{m}。
+@ sch scamp~Capacitive-feedback amplifier~电容反馈放大器
+$ V_{out} = \f{C_{1}}{C_{2}}V_{in},   β = \f{C_{2}}{C_{1}+C_{2}+C_{in}} || Sample on C_{1}, then transfer to C_{2}. Input capacitance of the op amp lowers β. || 先采到 C_{1}，再转移到 C_{2}；运放输入电容降低 β。
+$ ε_{static} ≈ \f{1}{βA},   τ = \f{1}{2πβ·GBW} || Finite gain gives error; bandwidth sets settling. || 有限增益造成误差，带宽决定建立。
+| Phase ^^ 相位 | Action ^^ 动作 |
+| Sample ^^ 采样 | Input charges C_{1}; op amp is reset ^^ 输入给 C_{1} 充电，运放复位 |
+| Amplify ^^ 放大 | Charge forced into C_{2} ^^ 电荷被推入 C_{2} |
+! Non-overlapping clocks are essential: two switches closed at once would leak the stored charge. || 必须用不交叠时钟：两个开关同时闭合会泄掉电荷。
+@ yt n8UOTmPI4aI~Switched-Capacitor Amplifier Design: how does it work?~Lecture video
+@ yt YPMvEozm1Io~Switched-Capacitor Circuits~Lecture video
+rel opdesign2 the op amp inside || 内部运放
+rel pipeline used as residue amplifier || 用作余差放大器
+ref razavi johns
+=== scint sc | Switched-capacitor resistor and integrator | 开关电容电阻与积分器
+> A capacitor toggled at a clock rate moves charge like a resistor, so filter time constants become capacitor ratios. || 按时钟翻转的电容搬运电荷就像电阻，滤波器时间常数变成电容比。
+@ sch scint~Parasitic-insensitive integrator~寄生不敏感积分器
+$ R_{eq} = \f{1}{C_{S}f_{clk}},   ω_{0} = f_{clk}\f{C_{S}}{C_{I}} || 1 pF at 1 MHz behaves like 1 MΩ. || 1 pF 在 1 MHz 下等效 1 MΩ。
+$ H(z) = \f{C_{S}}{C_{I}}·\f{z^{−1}}{1 − z^{−1}} || Delaying integrator in discrete time. || 离散时间延迟型积分器。
+The four-switch arrangement makes parasitic capacitances sit on nodes that are always driven or held at virtual ground, so they do not change the gain. || 四开关接法使寄生电容始终处于低阻或虚地节点，不影响增益。
+! Signals above half the clock rate alias. Put an anti-alias filter in front. || 高于半个时钟频率的信号会混叠，前面要加抗混叠滤波。
+@ yt ncsPrJSzgJI~Analog Systems lecture: switched capacitor~Lecture video
+@ yt wsxdcsPZiDM~AIC2023: Intro to Lecture 5, Switched Capacitor Circuits~Lecture video
+rel filt switched-capacitor filters || 开关电容滤波器
+rel sdm the integrators inside || 内部积分器
+ref johns gregorian
+=== sccmfb sc | Switched-capacitor common-mode feedback | 开关电容共模反馈
+> Capacitors sense the average with no static current and no resistive load, refreshed every clock. || 电容检测平均值，无静态电流、无电阻负载，每个时钟刷新一次。
+@ sch sccm~SC-CMFB network~开关电容共模反馈网络
+Two sensing capacitors connect from the outputs to the control node. Two smaller capacitors are pre-charged to the wanted voltage and periodically connected in parallel, restoring the DC level. || 两个检测电容从输出接到控制节点；另两个较小电容预充到目标电压并周期性并联上去，恢复直流电平。
++ Rail-to-rail sensing, zero static power || 可轨到轨检测、零静态功耗
+~ Charge injection ripple and extra load || 电荷注入纹波与额外负载
+rel cmfb the continuous version || 连续时间版本
+ref johns
+=== filt sc | Analog filters: active-RC, Gm-C and SC | 模拟滤波器
+> Filters keep the wanted band and remove the rest, built from integrators in one of three styles. || 滤波器保留想要的频带、去掉其余，由三种风格的积分器搭成。
+@ filterlab
+$ H(s) = \f{ω_{0}^{2}}{s^{2} + sω_{0}/Q + ω_{0}^{2}} || The second-order low-pass building block. Butterworth uses Q = 0.707. || 二阶低通基本节；Butterworth 取 Q=0.707。
+| Style ^^ 类型 | Time constant ^^ 时间常数 | Good for ^^ 适合 | Weakness ^^ 弱点 |
+| Active-RC ^^ 有源 RC | RC | Linearity ^^ 线性好 | ±30 % tuning needed ^^ 需调谐 |
+| Gm-C | C/g_{m} | High frequency ^^ 高频 | Linearity, tuning ^^ 线性与调谐 |
+| Switched capacitor ^^ 开关电容 | Capacitor ratio / f_{clk} | Accuracy ^^ 精度 | Aliasing, clock ^^ 混叠与时钟 |
+| Passive LC ^^ 无源 LC | √{LC} | RF | Area ^^ 面积 |
+@ yt pl:PL285BE2DDBCB6839F~Active Filter Design, Dr. Shanthi Pavan, IIT Madras (playlist)~IIT Madras
+@ yt 0HaNkL2LYwo~Design a Gm-C filter from scratch~Video
+rel scint the SC integrator || 开关电容积分器
+ref schaumann nauta
+
+=== convbasic conv | Data converter fundamentals | 数据转换基础
+> Converters cut a continuous signal in time (sampling) and in value (quantisation). || 数据转换器在时间上（采样）和数值上（量化）把连续信号切开。
+@ quantlab
+$ Δ = \f{V_{FS}}{2^{N}},   SQNR = 6.02N + 1.76 dB || Ideal signal-to-quantisation-noise ratio for a full-scale sine. || 满幅正弦的理想量化信噪比。
+$ ENOB = \f{SNDR − 1.76}{6.02} || Effective bits after all noise and distortion. || 计入噪声和失真后的有效位数。
+$ FoM_{W} = \f{P}{2^{ENOB}f_{s}},  FoM_{S} = SNDR + 10·log_{10}\f{BW}{P} || Walden and Schreier figures of merit. || Walden 与 Schreier 优值。
+| Term ^^ 术语 | Meaning ^^ 含义 |
+| Nyquist rate ^^ 奈奎斯特率 | f_{s} at least twice the signal bandwidth ^^ 至少两倍信号带宽 |
+| DNL | Step-size error in LSB; below −1 means a missing code ^^ 台阶宽度误差；低于 −1 即丢码 |
+| INL | Deviation from a straight line ^^ 偏离直线的量 |
+| SFDR | Signal over the largest spur ^^ 信号与最大杂散之比 |
+| Offset, gain error ^^ 失调、增益误差 | Shift and slope of the transfer ^^ 传输曲线平移与斜率 |
+## Choosing an architecture || 选架构 [1]
+| ADC | Resolution ^^ 分辨率 | Speed ^^ 速度 |
+| Flash ^^ 闪速 | 4–8 bit | Very high ^^ 极高 |
+| Pipeline ^^ 流水线 | 8–14 bit | Tens of MS/s to GS/s ^^ 数十 MS/s 到 GS/s |
+| SAR ^^ 逐次逼近 | 8–18 bit | kS/s to hundreds of MS/s ^^ kS/s 到数百 MS/s |
+| Sigma-delta ^^ ΣΔ | 12–24 bit | Low to medium bandwidth ^^ 低到中带宽 |
+| Time-interleaved ^^ 时间交织 | As unit ^^ 同子 ADC | Multiplies speed ^^ 速度倍增 |
+@ yt mG8td8mqF3Y~Every Type of Analog-to-Digital Converter Explained~Video
+@ yt bFDwr4dp9bs~SAR and Delta-Sigma ADC Fundamentals~Video
+@ yt NaE5qrUhBdU~ADC Aspects, Episode 2: Linearity (DNL, INL)~Video
+rel sar the most common || 最常用
+rel sdm the high-resolution route || 高分辨率路线
+ref pelgrombook murmannadc
+=== dac conv | DAC architectures | DAC 架构
+> Build an analog value from digital bits by adding weighted voltages, charges or currents. || 按权重叠加电压、电荷或电流，把数字位变成模拟量。
+@ sch csdac~Current-steering DAC~电流舵 DAC
+| Type ^^ 类型 | How ^^ 原理 | Pros and cons ^^ 优缺点 |
+| Resistor string ^^ 电阻串 | Tap a divider ^^ 分压抽头 | Monotonic, large above 10 bits ^^ 单调、10 位以上太大 |
+| R-2R ^^ R-2R 梯形 | Binary weights from two values ^^ 两种阻值构成二进制权 | Compact, switch matching matters ^^ 紧凑、开关匹配要紧 |
+| Capacitive ^^ 电容型 | Charge sharing ^^ 电荷分配 | Used inside SAR ^^ 用于 SAR 内部 |
+| Current steering ^^ 电流舵 | Sum switched current sources ^^ 开关电流源求和 | Fastest, needs output resistance and matching ^^ 最快、需高输出电阻与匹配 |
+## Coding || 编码 [3]
+Binary weighting is small but the mid-code transition can glitch and be non-monotonic. Thermometer coding is monotonic with low glitch but needs 2^{N} cells. Real designs segment: thermometer for the upper bits, binary for the lower. || 二进制加权面积小，但中间码跳变有毛刺且可能不单调；温度计码单调、毛刺小但需 2^{N} 单元。实际常分段：高位温度计、低位二进制。
+$ \f{σ(I)}{I} ≤ \f{1}{2C√{2^{N}}} || Unit current matching needed for INL below 0.5 LSB, C set by the yield target. || INL<0.5 LSB 所需单元电流匹配，C 由良率决定。
+@ yt Wm-kn4S-4n0~Lecture 30: D/A converter basics, INL/DNL, DAC spectra and pulse shapes~Lecture video
+@ yt 8o69o0EkY70~Lecture 36: Current cell design and layout in current steering DACs~Lecture video
+@ yt 0hPApkpShmE~High Speed Digital-to-Analog Converters: a tutorial, Gabriele Manganaro~Talk
+rel mismatch matching sets linearity || 匹配决定线性
+ref pelgrombook vandenbosch
+=== flash conv | Flash ADC | 闪速 ADC
+> Compare the input with every level at once: one clock, one answer, and a comparator for each step. || 同时与每个电平比较：一个时钟出结果，每个台阶一个比较器。
+@ sch flashadc~Flash ADC~闪速 ADC
+## Limits || 限制 [2]
+- 2^{N} − 1 comparators: area, power and input capacitance double per bit || 需 2^{N}−1 个比较器，每加一位面积功耗输入电容翻倍
+- Comparator offset must be below half an LSB, or be calibrated || 比较器失调须小于半个 LSB 或校准
+- Thermometer code needs bubble correction before encoding || 温度计码编码前需做气泡校正
+- Interpolation and folding reduce the comparator count || 插值与折叠可减少比较器数量
+rel comparator the building block || 基本单元
+ref pelgrombook
+=== sar conv | SAR ADC | 逐次逼近 ADC
+> Binary search: guess the middle, keep or drop each bit, one comparator and one capacitor DAC. || 二分查找：从中点猜起，逐位保留或丢弃，只用一个比较器和一个电容 DAC。
+@ sar
+@ sch saradc~SAR ADC loop~SAR ADC 环路
+1. Sample the input onto the capacitor array. || 把输入采到电容阵列。
+2. Try the MSB: is the input above half scale? || 试最高位：输入高于半量程吗？
+3. Keep or clear it, move to the next bit. || 保留或清零，转下一位。
+4. After N steps the register holds the code. || N 步后寄存器里就是结果。
+## Design points || 设计要点 [3]
+| Item ^^ 项目 | Consideration ^^ 考虑 |
+| Total capacitance ^^ 总电容 | kT/C noise and matching ^^ kT/C 噪声与匹配 |
+| Split (bridge) array ^^ 分段电容 | Smaller area, needs calibration ^^ 面积小、需校准 |
+| Comparator noise ^^ 比较器噪声 | Must be below about half an LSB ^^ 需低于约半 LSB |
+| Redundancy ^^ 冗余 | Tolerates DAC settling errors ^^ 容忍 DAC 建立误差 |
+| Asynchronous timing ^^ 异步时序 | No high internal clock ^^ 无需高频内部时钟 |
++ Low power, scales well with process, mostly digital || 功耗低、随工艺缩放好、大部分是数字
+~ N cycles per sample; the reference must settle every bit || 每样本 N 拍；基准每位都要建立
+@ yt l2f3qfEp_qo~24. Scaling (ADC lecture)~Lecture video
+@ yt doTHd0W9QhA~Distinguished Talk: ADC Performance Limits, the fundamentals~Talk
+rel comparator the decision element || 判决单元
+rel capadc the capstone SAR || 结业项目中的 SAR
+ref mccreary liu2010
+=== pipeline conv | Pipeline ADC | 流水线 ADC
+> Each stage resolves a few bits, amplifies what is left over and passes it on, so a new sample enters every clock. || 每级分辨几位，把余差放大后传给下一级，因此每个时钟都能进一个新样本。
+@ sch pipeadc~One pipeline stage and the chain~流水线的一级与级联
+$ V_{res} = G(V_{in} − V_{DAC}),   G = 2^{m} || The residue amplifier (multiplying DAC) is a switched-capacitor gain stage. || 余差放大器（MDAC）是开关电容增益级。
+- Redundancy (the 1.5-bit stage) tolerates large comparator offsets. || 冗余（1.5 位级）可容忍很大的比较器失调。
+- Residue gain error and capacitor mismatch limit linearity; digital calibration corrects them. || 余差增益误差与电容失配限制线性，数字校准可修正。
+- Latency is several clocks. || 有数拍延迟。
+rel scamp the MDAC op amp circuit || MDAC 电路
+ref abo pelgrombook
+=== sdm conv | Sigma-delta ADC | ΣΔ ADC
+> Sample much faster than needed and let a feedback loop push the quantisation noise away from the signal band, then filter it off. || 远高于需要地过采样，用反馈环把量化噪声推离信号带，再滤掉。
+@ sdm
+@ sch sdmod~First-order modulator~一阶调制器
+$ STF = z^{−1},   NTF = (1 − z^{−1})^{L} || Signal passes; quantisation noise is high-pass shaped by loop order L. || 信号直通；量化噪声按阶数 L 高通整形。
+$ SQNR ≈ 6.02B + 1.76 + 10·log_{10}[\f{(2L+1)·OSR^{2L+1}}{π^{2L}}] || Each doubling of oversampling ratio gives 6L + 3 dB. || 过采样率每翻倍提升约 6L+3 dB。
+| Variant ^^ 变种 | Note ^^ 说明 |
+| Discrete time (SC) ^^ 离散时间 | Accurate, robust ^^ 精确稳健 |
+| Continuous time ^^ 连续时间 | Faster, built-in anti-alias, sensitive to jitter ^^ 更快、自带抗混叠、怕抖动 |
+| MASH | Cascade low orders for stability ^^ 低阶级联保稳定 |
+| Multi-bit ^^ 多比特 | Needs DAC element matching tricks ^^ 需 DAC 元件匹配技术 |
+! Loops above second order with a one-bit quantiser can go unstable for large inputs. || 二阶以上单比特环路在大输入下可能失稳。
+@ yt z9u-QTDAeaM~TSP #32: Theory, design and measurement of delta-sigma ADCs~Video
+@ yt qt8-HJdfJ0w~AIC2023: Intro to Lecture 6, Sigma-Delta~Lecture video
+@ yt M5Vx-X66seg~Analog-to-Digital Converters: charge balancing and delta-sigma~Video
+rel scint its integrators || 积分器
+ref schreier candy
+=== interleave conv | Time interleaving and calibration | 时间交织与校准
+> Run several converters in turn to multiply the sample rate, then fix the differences between them digitally. || 多个转换器轮流工作成倍提高采样率，再用数字方法修正彼此差异。
+| Mismatch ^^ 失配 | Effect ^^ 后果 |
+| Offset ^^ 失调 | Tones at multiples of f_{s}/M ^^ 在 f_{s}/M 整数倍处出现单音 |
+| Gain ^^ 增益 | Images around k·f_{s}/M ± f_{in} ^^ k·f_{s}/M±f_{in} 处镜像 |
+| Timing skew ^^ 时间偏斜 | Images that grow with input frequency ^^ 镜像随输入频率增大 |
+Calibration runs at start-up (foreground) or during operation (background), estimating errors from statistics or a known reference. || 校准在启动时（前台）或运行中（后台）进行，用统计或已知参考估计误差。
+rel sar common sub-converter || 常用子 ADC
+ref black1980 pelgrombook

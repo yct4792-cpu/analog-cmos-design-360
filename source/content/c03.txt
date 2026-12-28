@@ -1,0 +1,213 @@
+=== mirror mir | Current mirrors | 电流镜
+> Make one good reference current, then copy it wherever it is needed by repeating the same gate voltage. || 先做一个好的参考电流，再用同样的栅压把它复制到需要的地方。
+@ sch mirror~Simple current mirror~基本电流镜
+@ mirrorcopy
+$ \f{I_{out}}{I_{ref}} = \f{(W/L)_{2}}{(W/L)_{1}}·\f{1+λV_{DS2}}{1+λV_{DS1}} || Size sets the ratio; unequal drain voltages spoil it. || 尺寸定比例，漏压不等带来误差。
+## Good practice || 实践要点 [2]
+- Scale ratios with identical unit devices, not by changing L. || 用相同单元数量做比例，不要改 L。
+- Longer L for accuracy and output resistance. || 长沟道换精度和输出电阻。
+- Larger overdrive reduces the effect of V_{TH} mismatch. || 大过驱动可减弱阈值失配影响。
+- Distribute currents, not voltages, across a large chip. || 长距离传电流，不要传偏置电压。
+$ \f{σ(ΔI_{D})}{I_{D}} ≈ \f{g_{m}}{I_{D}}σ(ΔV_{TH}) || Why a mirror wants low g_{m}/I_{D} (high overdrive). || 电流镜为何希望 g_{m}/I_{D} 小（过驱动大）。
+@ yt c-eKgWp657s~132N. Integrated circuit biasing, current mirrors, headroom~Lecture video
+@ yt 8KuHhjU8A2g~Analog Circuit Design: Current Mirror Mismatch~Lecture video
+rel cascmirror fix the drain-voltage error || 修正漏压误差
+rel mismatch statistics of copying || 复制的统计误差
+ref razavi gray
+=== cascmirror mir | Cascode and wide-swing mirrors | 共源共栅与宽摆幅电流镜
+> Cascoding holds the mirror's drain voltage still; the wide-swing bias does it without wasting a threshold of headroom. || 级联钳住镜像管漏压；宽摆幅偏置则在不浪费一个阈值电压的情况下做到这点。
+@ sch cascode~Cascode mirror~共源共栅电流镜
+@ sch widesw~Wide-swing cascode mirror~宽摆幅共源共栅电流镜
+@ mirrorv
+| Mirror ^^ 电流镜 | Output resistance ^^ 输出电阻 | Minimum output voltage ^^ 最低输出电压 |
+| Simple ^^ 基本 | r_{o} | V_{ov} |
+| Cascode ^^ 级联 | g_{m}r_{o}^{2} | V_{TH} + 2V_{ov} |
+| Wide-swing ^^ 宽摆幅 | g_{m}r_{o}^{2} | 2V_{ov} |
+| Regulated cascode ^^ 调节型级联 | g_{m}^{2}r_{o}^{3} | 2V_{ov} or more ^^ 2V_{ov} 或更高 |
+The wide-swing bias voltage is V_{TH} + 2V_{ov}, produced by a diode device of one quarter the W/L. || 宽摆幅偏置电压为 V_{TH}+2V_{ov}，由宽长比四分之一的二极管管子产生。
+! Keep some margin, such as 50 to 100 mV of extra V_{DS}, or corners will push a device into triode. || V_{DS} 要留 50 到 100 mV 余量，否则某些工艺角会掉进线性区。
+rel gainboost the regulated cascode as an amplifier || 调节型级联用于放大器
+rel biasdist where the bias voltages come from || 偏置电压从何而来
+ref razavi sooch
+=== activeload mir | Active mirror load | 有源电流镜负载
+> A mirror on top of a differential pair turns two signal currents into one output without losing half the signal. || 在差分对上面放电流镜，把两路信号电流合成一路输出，信号一点不丢。
+## The trick || 巧妙之处 [2]
+The left current is copied to the right side, where it adds to the right transistor's current. The output gets the full difference. || 左路电流被复制到右侧，与右管电流叠加，输出端得到完整的差值。
+$ A_{v} ≈ g_{m1}(r_{o2} ∥ r_{o4}) || Note the input pair's g_{m}, not half of it. || 是输入管完整的 g_{m}，不是一半。
+The mirror node adds a pole at g_{m3}/C_{mirror} and a zero at twice that frequency. || 镜像节点引入 g_{m3}/C 的极点和两倍频处的零点。
+@ yt 56hwGe69r94~129N. Differential amplifier with active load, differential-to-single-ended conversion~Lecture video
+@ yt IsRQVlex_rE~Lecture 2: Differential pair with active load and current mirror load~Lecture video
+rel ota5 the complete five-transistor OTA || 完整五管 OTA
+rel difffreq the mirror pole || 镜像极点
+ref razavi gray
+=== ota5 mir | The five-transistor OTA | 五管 OTA
+> Tail, input pair and mirror load: the smallest complete amplifier, and the first one to master. || 尾管、输入对、镜像负载：最小的完整放大器，也是最该先掌握的一个。
+@ sch ota5~Five-transistor OTA~五管 OTA
+$ A_{0} = g_{m1}(r_{o2} ∥ r_{o4}),  GBW = \f{g_{m1}}{2πC_{L}},  SR = \f{I_{SS}}{C_{L}} || The three numbers that define it. || 决定它的三个数。
+## Design in five minutes || 五分钟设计 [2]
+Target: GBW 20 MHz, C_{L} 5 pF, SR 10 V/µs. || 目标：GBW 20 MHz，C_{L} 5 pF，SR 10 V/µs。
+1. g_{m1} = 2π×20 MHz×5 pF = 628 µS. || g_{m1}=2π×20 MHz×5 pF=628 µS。
+2. I_{SS} from slew: 10 V/µs × 5 pF = 50 µA. || 由压摆率：I_{SS}=50 µA。
+3. Each side 25 µA, so g_{m}/I_{D} = 25: weak inversion. || 每边 25 µA，则 g_{m}/I_{D}=25，进入弱反型。
+4. Prefer g_{m}/I_{D} = 16: I_{D} = 39 µA, I_{SS} = 79 µA, and SR improves to 16 V/µs. || 改取 g_{m}/I_{D}=16：I_{D}=39 µA、I_{SS}=79 µA，压摆率提高到 16 V/µs。
++ Compact, single high-impedance node, easy to compensate with C_{L} || 结构紧凑、仅一个高阻节点、用 C_{L} 即可补偿
+~ Gain only 30 to 40 dB, limited output swing in unity gain || 增益仅 30 到 40 dB，单位增益时摆幅受限
+@ yt lfJqkLABcxQ~Lecture 3: Input/output common mode range and slew rate in the 5-transistor differential amplifier~Lecture video
+@ yt Dih6ON2LVfY~Lecture 11: Miller effect, pole intuition, poles and zeros in the 5T OTA~Lecture video
+rel opspec specs of an op amp || 运放指标
+rel onestage higher-gain single-stage amps || 更高增益的单级运放
+ref razavi murmann
+=== biasref mir | Reference currents and supply independence | 参考电流与电源无关偏置
+> A resistor to the supply copies every supply wiggle into every bias. A self-biased loop breaks that link. || 用电阻接电源产生偏置，会把电源抖动带进所有偏置；自偏置环路切断这种联系。
+## Options || 方案 [2]
+| Source ^^ 来源 | Current set by ^^ 电流由何决定 | Supply dependence ^^ 电源依赖 |
+| Resistor to VDD ^^ 电阻接电源 | (VDD − V_{GS})/R | Strong ^^ 强 |
+| Self-biased with R ^^ 带电阻自偏置 | ΔV_{GS}/R | Weak ^^ 弱 |
+| V_{BE}/R | BJT voltage ^^ 三极管电压 | Weak; falls with temperature ^^ 弱、随温度降 |
+| ΔV_{BE}/R (PTAT) | kT/q·ln N | Weak; rises with temperature ^^ 弱、随温度升 |
+| Bandgap voltage / external R ^^ 带隙电压除外部电阻 | V_{REF}/R_{ext} | Very accurate ^^ 很准 |
+rel betamult the classic self-biased circuit || 经典自偏置电路
+rel bgr temperature-independent voltage || 与温度无关的电压
+ref razavi allen
+=== betamult mir | Beta multiplier and constant-gm bias | β 倍乘器与恒 gm 偏置
+> Two mirrors in a loop with one resistor: the current settles so that g_{m} depends only on that resistor. || 两个镜像构成环路加一个电阻：电流稳定后 g_{m} 只由该电阻决定。
+@ sch beta~Self-biased beta multiplier~自偏置 β 倍乘器
+$ I = \f{2}{μC_{ox}(W/L)R_{S}^{2}}(1 − \f{1}{√{K}})^{2} || Square-law result for a K-times wider source-degenerated device. || K 倍宽带源电阻管子的平方律结果。
+$ g_{m} = \f{2}{R_{S}}(1 − \f{1}{√{K}}) || With K = 4, g_{m} = 1/R_{S}, independent of process and temperature except through R. || K=4 时 g_{m}=1/R_{S}，除电阻外与工艺温度无关。
+! In weak inversion the same circuit gives I = ζV_{T}·ln K / R_{S}, a PTAT current. || 在弱反型下同一电路给出 I=ζV_{T}·ln K/R_{S}，即 PTAT 电流。
+@ yt vaCxvA6r-4U~Beta multiplier current reference~Lecture video
+@ yt 3Z4YXoVmxx8~Lecture 3: Voltage References and Bias Currents~Lecture video
+rel startup it can also stay at zero current || 它也可能停在零电流
+ref razavi baker
+=== startup mir | Start-up circuits | 启动电路
+> A self-biased loop has two answers, and one of them is "everything off". A start-up circuit rules that one out. || 自偏置环路有两个解，其中一个是“全部关断”。启动电路负责排除它。
+@ sch startup~A simple start-up circuit~一个简单的启动电路
+## Requirements || 要求 [2]
+1. Inject current while the loop is off. || 环路关断时注入电流。
+2. Turn itself completely off once the loop is running. || 环路建立后自身完全关断。
+3. Work for both very slow and very fast supply ramps, at all corners and temperatures. || 极慢和极快上电、各工艺角和温度下都能工作。
+4. Restart after a supply dip. || 电源跌落后能重新启动。
+! Start-up failures hide from DC analysis. Run transient simulations with ramps from microseconds to many milliseconds. || 启动故障在 DC 分析里看不出来，要用微秒到毫秒级的上电斜率做瞬态仿真。
+@ yt jxi7QZFc39I~Design of Bandgap voltage reference (BGR) 11: start-up circuit design~Lecture video
+rel por related power-up circuits || 相关的上电电路
+rel bgr the loop that needs it most || 最需要它的环路
+ref razavi hastings
+=== bgr mir | Bandgap reference | 带隙基准
+> Add a voltage that falls with temperature to one that rises, in the right ratio, and the sum stays nearly constant, around 1.2 V. || 把随温度下降的电压与随温度上升的电压按比例相加，和几乎不变，约 1.2 V。
+@ sch bgr~Op-amp bandgap reference~运放型带隙基准
+@ bgr
+$ V_{REF} = V_{BE} + K·V_{T}·ln N ≈ 1.2 V || V_{BE} falls about 1.5 to 2 mV/°C; V_{T} rises 0.086 mV/°C. || V_{BE} 约 −1.5 到 −2 mV/°C，V_{T} 约 +0.086 mV/°C。
+$ ΔV_{BE} = V_{T}·ln N || Two junctions at current densities in ratio N. || 电流密度比为 N 的两个结。
+## Error sources || 误差来源 [3]
+| Source ^^ 来源 | Remedy ^^ 对策 |
+| Op-amp offset, multiplied by the resistor ratio ^^ 运放失调被电阻比放大 | Large N, big inputs, chopping ^^ 增大 N、大输入管、斩波 |
+| Mirror mismatch ^^ 电流镜失配 | Long channel, cascode, dynamic element matching ^^ 长沟道、级联、动态元件匹配 |
+| Curvature of V_{BE} ^^ V_{BE} 曲率 | Second-order compensation ^^ 二阶补偿 |
+| Resistor and BJT spread ^^ 电阻和三极管偏差 | Trim one resistor ^^ 修调一个电阻 |
+| Package stress ^^ 封装应力 | Layout placement ^^ 版图位置 |
+! Trimming at one temperature removes most of the spread because the error is mainly proportional to temperature. || 误差主要与温度成正比，单温度点修调即可去掉大部分偏差。
+@ yt wJz6claEGa0~Design of Bandgap voltage reference (BGR) 1: introduction~Lecture video
+@ yt TXKmWFh7Qmk~16: Design of Bandgap Reference (BGR) voltage circuit~Lecture video
+rel subbg below 1 V supply || 1 V 以下的基准
+rel tsense the same physics measures temperature || 同样原理测温度
+ref brokaw kujik razavi
+=== subbg mir | Sub-1-V references | 亚 1 V 基准
+> When the supply cannot hold 1.2 V, add currents instead of voltages, then turn the sum into any voltage with a resistor. || 电源放不下 1.2 V 时，改成电流相加，再用电阻变成任意电压。
+@ sch banba~Current-mode sub-1 V reference (Banba type)~电流模亚 1 V 基准（Banba 型）
+$ V_{REF} = R_{3}(\f{V_{BE}}{R_{1}} + \f{V_{T}·ln N}{R_{0}}) || The ratio R_{3}/R_{1} sets the level; R_{1}/R_{0} sets the temperature slope. || R_{3}/R_{1} 定电平，R_{1}/R_{0} 定温度斜率。
++ Works near 0.9 to 1 V, any output value || 0.9 到 1 V 即可工作、输出值任意
+~ Mirror errors add directly; several operating points at start-up || 电流镜误差直接叠加、启动时有多个工作点
+rel ldo feeds the regulator || 供给稳压器
+ref banba leung
+=== biasdist mir | Distributing bias across a chip | 全片偏置分配
+> One accurate source, many users: the art is delivering it without voltage drops and coupled noise. || 一个精密源、很多使用者：难点是送到时不受压降和噪声影响。
+@ sch biasfan~Send current, mirror locally~传电流、就地镜像
+## Rules || 规则 [2]
+- Route currents over long distances and convert to gate voltages next to the user. || 长线传电流，在使用端就地转成栅压。
+- A voltage-mode bias line suffers from ground IR drop: 10 mV can be a 5 % to 25 % current error. || 电压模偏置受地线压降影响：10 mV 可造成 5 % 到 25 % 电流误差。
+- Decouple bias nodes, but check start-up time. || 偏置节点要去耦，但要检查启动时间。
+- Provide test access and trim bits for the master current. || 主电流要预留测试点和修调位。
+- Power-down must turn mirrors off cleanly without floating gates. || 关断时要干净关断镜像，不能让栅极悬空。
+rel parasitics IR drop and coupling || 压降与耦合
+ref razavi hastings
+
+=== poles freq | Poles, zeros and Bode plots | 极点、零点与波特图
+> Each capacitor slows something down. A pole bends the gain down, a zero bends it up, and each moves the phase. || 每个电容都拖慢某处。极点让增益向下弯，零点让它向上弯，并都带来相移。
+@ polezero
+$ H(s) = A_{0}\f{1 + s/ω_{z}}{(1 + s/ω_{p1})(1 + s/ω_{p2})} || A typical two-pole, one-zero amplifier. || 典型两极点一零点放大器。
+| Item ^^ 项目 | Gain slope ^^ 增益斜率 | Phase ^^ 相位 |
+| Left-half-plane pole ^^ 左半平面极点 | −20 dB/dec | 0 → −90° |
+| Left-half-plane zero ^^ 左半平面零点 | +20 dB/dec | 0 → +90° |
+| Right-half-plane zero ^^ 右半平面零点 | +20 dB/dec | 0 → −90° (bad) ^^ 不利 |
+The phase changes over a decade below to a decade above the corner, and is half-way at the corner. || 相位在转折频率前后各十倍频内变化，转折点处正好一半。
+## Poles from nodes || 从节点找极点 [2]
+A useful approximation: each node contributes a pole at 1/(R_{node}C_{node}). It fails when a capacitor bridges two nodes with gain between them. || 实用近似：每个节点贡献一个 1/(R C) 的极点；当电容跨接有增益的两节点时近似失效。
+@ yt IRsbxfUpT9I~Miller's Theorem Explained~Lecture video
+rel millereff the bridging capacitor || 跨接电容
+rel stability why phase matters in a loop || 环路中相位为何重要
+ref razavi gray
+=== millereff freq | Miller effect | 密勒效应
+> A capacitor across an inverting stage looks much larger from the input, because its other plate moves the opposite way, amplified. || 跨接反相级的电容从输入端看大了许多，因为另一端在反向放大地移动。
+$ C_{in} = C_{F}(1 + A),   C_{out} = C_{F}(1 + \f{1}{A}) || For gain −A. A 10 fF C_{GD} with A = 20 looks like 210 fF. || 增益 −A 时。10 fF 的 C_{GD} 在 A=20 时看起来像 210 fF。
+## Using it and avoiding it || 利用与规避 [2]
+- Use: make a small capacitor act large for compensation. || 利用：让小电容当大电容做补偿。
+- Avoid: cascodes, neutralisation and common-gate inputs remove it. || 规避：级联、中和电容、共栅输入可消除。
+! Miller's theorem in this simple form ignores the feed-forward current through C_{F}, so it misses the right-half-plane zero. || 简单形式的密勒定理忽略了经 C_{F} 的前馈电流，因此漏掉右半平面零点。
+@ yt oCSr4qCRiR0~Miller effect examples with the high-frequency MOSFET model~Lecture video
+@ yt zdcqEAgNd9E~AIC Lecture 24: Modified Miller's theorem for MOS amplifiers~Lecture video
+rel miller Miller compensation || 密勒补偿
+rel cascode how cascodes avoid it || 级联如何规避
+ref razavi miller
+=== csfreq freq | Common-source frequency response | 共源级频率响应
+> Two poles and one right-half-plane zero, with the input pole usually set by Miller multiplication. || 两个极点加一个右半平面零点，输入极点常由密勒放大决定。
+@ sch cshf~Common source with its capacitances~带电容的共源级
+$ f_{in} ≈ \f{1}{2πR_{S}[C_{GS} + (1+g_{m}R_{D})C_{GD}]} || Input pole with a source resistance R_{S}. || 信号源电阻 R_{S} 下的输入极点。
+$ f_{out} ≈ \f{1}{2πR_{D}(C_{DB} + C_{GD})} || Output pole. || 输出极点。
+$ f_{z} = \f{g_{m}}{2πC_{GD}} || Right-half-plane zero: signal sneaks through C_{GD} with the wrong sign. || 右半平面零点：信号经 C_{GD} 以相反符号“偷渡”。
+## Worked example || 例题 [2]
+R_{S} = 10 kΩ, C_{GS} = 50 fF, C_{GD} = 10 fF, g_{m}R_{D} = 10: effective input capacitance 160 fF, pole at about 100 MHz. || R_{S}=10 kΩ、C_{GS}=50 fF、C_{GD}=10 fF、g_{m}R_{D}=10：等效输入电容 160 fF，极点约 100 MHz。
+@ yt fpgFEqAN-ls~Session 11a: High frequency response of the MOSFET amplifier~Lecture video
+@ yt cZ6RRnSE05E~Example: CS amplifier high-frequency response~Lecture video
+rel octc a quick bandwidth estimate || 快速估带宽
+rel cascode removing the Miller term || 去掉密勒项
+ref razavi gray
+=== sfcgfreq freq | Follower and common-gate response | 源随与共栅的频率响应
+> Followers are fast but can peak; common-gate stages are fast and calm. || 源随器快但可能出现尖峰；共栅级又快又稳。
+## Source follower || 源极跟随器 [3]
+C_{GS} bridges input and output, giving a left-half-plane zero at g_{m}/C_{GS}. With source resistance and capacitive load the input can look like a negative resistance, which causes ringing. Add series gate resistance to damp it. || C_{GS} 跨接输入输出，在 g_{m}/C_{GS} 处产生左半平面零点。信号源有电阻且负载为电容时输入可呈负阻，引起振铃；栅极串电阻可阻尼。
+Its output impedance rises with frequency, so it can look inductive. || 其输出阻抗随频率升高，呈现感性。
+## Common gate || 共栅 [3]
+$ f_{in} ≈ \f{g_{m}+g_{mb}}{2π(C_{GS}+C_{SB})},  f_{out} = \f{1}{2πR_{D}(C_{DB}+C_{GD})} || No capacitor bridges input and output, so no Miller effect. || 输入输出间无跨接电容，故无密勒效应。
+@ yt Br_KQaPTSOQ~Common Drain Amplifier and Gate Capacitance Effect~Lecture video
+rel sf the low-frequency view || 低频特性
+ref razavi
+=== cascfreq freq | Cascode and differential pair response | 级联与差分对的频率响应
+> The cascode trades the big Miller pole for a small, high-frequency internal pole. || 级联用一个高频小极点换掉了大的密勒极点。
+## Cascode poles || 级联的极点 [3]
+| Node ^^ 节点 | Resistance ^^ 电阻 | Result ^^ 结果 |
+| Input ^^ 输入 | R_{S} | Miller factor only about 2 ^^ 密勒倍数仅约 2 |
+| Middle ^^ 中间节点 | ≈ 1/g_{m2} | High-frequency pole ^^ 高频极点 |
+| Output ^^ 输出 | Very large ^^ 很大 | Dominant pole with C_{L} ^^ 与 C_{L} 构成主极点 |
+## Differential pair || 差分对 [3]
+Each half behaves like its common-source half circuit. Cross-connected capacitors equal to C_{GD} can cancel the Miller effect (neutralisation). CMRR falls above the pole of the tail node. || 每半按共源半电路分析。交叉接入等于 C_{GD} 的电容可抵消密勒效应（中和）。尾节点极点以上 CMRR 下降。
+@ yt Qc-q469ooto~Frequency response of Cascode and Differential amplifiers~Lecture video
+rel difffreq the mirror-loaded case || 镜像负载情形
+ref razavi
+=== difffreq freq | The mirror pole and zero | 镜像极点与零点
+> In an active-loaded pair one signal path goes through the mirror and arrives late. || 有源负载差分对中，一条信号路径绕经电流镜，到得晚。
+$ H(s) ≈ A_{0}\f{1 + s/(2ω_{m})}{(1 + s/ω_{o})(1 + s/ω_{m})},  ω_{m} = \f{g_{m3}}{C_{m}},  ω_{o} = \f{1}{R_{o}C_{L}} || A pole–zero pair from two paths of which only one is delayed. || 两条路径中只有一条延迟，形成零极点对。
+The half-signal that goes straight to the output is why the zero sits at exactly twice the pole. || 直达输出的那一半信号，使零点正好落在两倍极点处。
+! Keep ω_{m} well above the unity-gain frequency: short L for the mirror, but not so short that matching and gain suffer. || ω_{m} 要远高于单位增益频率：镜像管用较短 L，但别短到损害匹配和增益。
+rel activeload the circuit || 对应电路
+ref razavi gray
+=== octc freq | Time constants by inspection | 时间常数估算法
+> To estimate bandwidth quickly, take one capacitor at a time, find the resistance it sees, and add the RC products. || 快速估带宽：逐个电容求它看到的电阻，把各 RC 相加。
+$ f_{−3dB} ≈ \f{1}{2π\,Σ R_{i0}C_{i}} || Open-circuit time-constant method: other capacitors are open when finding R_{i0}. || 开路时间常数法：求 R_{i0} 时其他电容开路。
+## Steps || 步骤 [3]
+1. List every capacitor. || 列出全部电容。
+2. For each, remove the others, kill the sources and find the resistance across it. || 对每个电容：其余开路、独立源置零，求其两端电阻。
+3. Add the products; the largest one is the bottleneck to attack. || 求和；最大项就是瓶颈。
++ Shows which node limits speed || 能指出限速节点
+~ Conservative estimate, assumes no dominant zeros or complex poles || 偏保守，假设无显著零点或复极点
+rel csfreq check it on the CS stage || 在共源级上验证
+ref gray lee

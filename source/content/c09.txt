@@ -1,0 +1,100 @@
+=== formulas ap | Formula sheet | 公式速查
+> The equations used most, on one page. || 最常用的公式，一页看完。
+## Device || 器件 [1]
+| Item ^^ 项目 | Formula ^^ 公式 |
+| Saturation current ^^ 饱和电流 | I_{D} = ½μC_{ox}(W/L)V_{ov}² (1+λV_{DS}) |
+| Transconductance ^^ 跨导 | g_{m} = 2I_{D}/V_{ov} = √{2μC_{ox}(W/L)I_{D}} |
+| Weak inversion ^^ 弱反型 | g_{m} = I_{D}/(ζV_{T}) |
+| Output resistance ^^ 输出电阻 | r_{o} = 1/(λI_{D}) |
+| Transit frequency ^^ 特征频率 | f_{T} = g_{m}/(2π(C_{GS}+C_{GD})) |
+## Stages || 各级 [1]
+| Item ^^ 项目 | Formula ^^ 公式 |
+| Common source ^^ 共源 | −g_{m}(R_{D}∥r_{o}) |
+| Degenerated ^^ 源极反馈 | −R_{D}/(1/g_{m}+R_{S}) |
+| Follower R_{out} ^^ 源随输出电阻 | 1/(g_{m}+g_{mb}) |
+| Cascode R_{out} ^^ 级联输出电阻 | g_{m}r_{o}² |
+| Five-transistor OTA ^^ 五管 OTA | g_{m1}(r_{o2}∥r_{o4}) |
+## Frequency, noise, feedback || 频率、噪声、反馈 [1]
+| Item ^^ 项目 | Formula ^^ 公式 |
+| Miller ^^ 密勒 | C(1+A) |
+| Two-stage GBW ^^ 两级 GBW | g_{m1}/(2πC_{c}) |
+| Slew rate ^^ 压摆率 | I/C |
+| Closed loop ^^ 闭环 | A/(1+βA) |
+| Resistor noise ^^ 电阻噪声 | 4kTR |
+| MOS noise ^^ MOS 噪声 | 4kTγg_{m} (current ^^ 电流) |
+| Sampled noise ^^ 采样噪声 | kT/C |
+| Mismatch ^^ 失配 | A_{VT}/√{WL} |
+| Ideal SQNR ^^ 理想量化信噪比 | 6.02N + 1.76 dB |
+## Constants || 常数 [1]
+| Constant ^^ 常数 | Value ^^ 数值 |
+| k | 1.38×10^{−23} J/K |
+| q | 1.602×10^{−19} C |
+| kT at 300 K | 4.14×10^{−21} J |
+| V_{T} at 300 K | 25.9 mV |
+| ε_{0} | 8.854×10^{−12} F/m |
+rel problems practise them || 练习使用
+ref razavi gray
+=== problems ap | Practice problems with answers | 练习题与答案
+> Try each one before opening the answer. || 先自己做，再看答案。
+## Device and stages || 器件与单级 [1]
+? An NMOS carries 200 µA at V_{ov} = 0.2 V. What is g_{m}? | 2I/V_{ov} = 2 mS. || NMOS 电流 200 µA、过驱动 0.2 V，g_{m} 是多少？ | 2I/V_{ov}=2 mS。
+? With λ = 0.1 V^{-1} at 200 µA, what are r_{o} and intrinsic gain? | r_{o} = 50 kΩ; g_{m}r_{o} = 100 (40 dB). || λ=0.1、200 µA 时 r_{o} 与本征增益？ | r_{o}=50 kΩ，g_{m}r_{o}=100（40 dB）。
+? A CS stage has g_{m} = 2 mS, R_{D} = 5 kΩ, R_{S} = 1 kΩ. Gain? | −R_{D}/(1/g_{m}+R_{S}) = −5000/1500 = −3.3. || 共源级 g_{m}=2 mS、R_{D}=5 kΩ、R_{S}=1 kΩ，增益？ | −5000/1500=−3.3。
+? Output resistance of a follower with g_{m} = 4 mS and no body effect? | About 250 Ω. || g_{m}=4 mS、无体效应的源随器输出电阻？ | 约 250 Ω。
+## Frequency and noise || 频率与噪声 [2]
+? C_{GD} = 5 fF, gain −30. Input Miller capacitance? | 155 fF. || C_{GD}=5 fF、增益 −30，输入密勒电容？ | 155 fF。
+? Sampling capacitor 2 pF. rms noise at 300 K? | √{kT/C} = 45.5 µV. || 采样电容 2 pF，300 K 噪声有效值？ | 45.5 µV。
+? Two noise sources of 30 µV and 40 µV rms, uncorrelated. Total? | 50 µV. || 两个不相关噪声 30 µV 与 40 µV，总和？ | 50 µV。
+## Feedback and op amps || 反馈与运放 [2]
+? A = 2000 and β = 0.1. Gain error? | T = 200, error about 0.5 %. || A=2000、β=0.1，增益误差？ | T=200，约 0.5 %。
+? GBW 100 MHz, closed-loop gain 5. Bandwidth? | 20 MHz. || GBW 100 MHz、闭环增益 5，带宽？ | 20 MHz。
+? I_{tail} = 40 µA, C_{c} = 2 pF. Slew rate? | 20 V/µs. || 尾电流 40 µA、C_{c}=2 pF，压摆率？ | 20 V/µs。
+## Converters and clocks || 转换器与时钟 [2]
+? SNDR of 68 dB. ENOB? | (68 − 1.76)/6.02 = 11.0 bits. || SNDR 68 dB，有效位数？ | 11.0 位。
+? A PLL with f_{ref} = 25 MHz must give 2.4 GHz. N? | 96. || 参考 25 MHz 要输出 2.4 GHz，N？ | 96。
+? First-order sigma-delta: gain in SQNR when OSR goes from 64 to 128? | About 9 dB. || 一阶 ΣΔ 过采样率从 64 到 128，SQNR 增加多少？ | 约 9 dB。
+rel interview open questions || 开放问题
+ref razavi
+=== interview ap | Interview questions | 面试自测问答
+> Questions that separate memorised formulas from understanding. || 区分“背公式”和“真理解”的问题。
+## Basics || 基础 [1]
+? Why does a diode-connected MOSFET look like 1/g_{m}? | Its gate follows its drain, so a voltage change there changes the current by g_{m} times it. || 二极管接法 MOS 为何等效 1/g_{m}？ | 栅跟随漏，电压变化直接引起 g_{m} 倍的电流变化。
+? Why is PMOS often chosen for low-noise inputs? | Lower flicker noise in many processes, and it can sit in an n-well with its own source-tied body. || 低噪声输入为何常选 PMOS？ | 许多工艺中闪烁噪声低，且可放在独立 n 阱、体接源。
+? What happens to g_{m} if W doubles at fixed current? | It rises by √2 in strong inversion and hardly at all in weak inversion. || 电流不变、W 加倍，g_{m} 如何变？ | 强反型增大 √2 倍，弱反型几乎不变。
+## Intermediate || 进阶 [2]
+? Why does the Miller capacitor create a right-half-plane zero? | There is a forward path through the capacitor whose current opposes the transistor's; they cancel at s = g_{m}/C. || 密勒电容为何产生右半平面零点？ | 经电容的前馈电流与晶体管电流反向，在 s=g_{m}/C 处抵消。
+? How do you lower the noise of a switched-capacitor sampler? | Only a larger capacitor or oversampling; lowering switch resistance does not change total kT/C. || 如何降低开关电容采样噪声？ | 只能加大电容或过采样，减小开关电阻不改变 kT/C。
+? A two-stage amplifier rings. What do you try? | Larger C_{c}, more second-stage g_{m}, a nulling resistor, or less load capacitance. || 两级运放振铃怎么办？ | 增大 C_{c}、提高第二级 g_{m}、加调零电阻或减小负载电容。
+## Advanced || 高级 [3]
+? Where would you place a PLL's bandwidth? | Where reference-path noise and VCO noise cross, but below about a tenth of the reference frequency. || PLL 带宽放在哪？ | 参考通路噪声与 VCO 噪声交点处，且低于参考频率约十分之一。
+? Why does a SAR ADC need redundancy? | A wrong early decision from incomplete DAC settling can be corrected by later overlapping steps. || SAR 为何要冗余？ | DAC 建立未完导致的早期误判可由后续重叠量程纠正。
+? Your bandgap is 20 mV high on silicon. Where do you look? | Op-amp offset times resistor ratio, mirror mismatch, resistor and BJT model accuracy, package stress; then trim. || 带隙实测偏高 20 mV，查什么？ | 运放失调乘电阻比、镜像失配、电阻与三极管模型、封装应力，然后修调。
+rel problems numeric practice || 数值练习
+ref razavi
+=== videos ap | Video library | 视频总目录
+> Every lecture link used in this book, grouped, plus full courses to follow. || 本书用到的全部视频链接，以及值得跟学的完整课程。
+## Full courses || 完整课程 [1]
+@ yt pl:PLacwBqL-3HkwbaTZWbxgnb-ZKfaG16lXL~Behzad Razavi: Electronics 1 lectures (playlist)~YouTube
+@ yt pl:PLO4mxQzfcml_56XSGcA8ULOv7qEtZd0Hy~Razavi Electronics 2 (playlist)~YouTube
+@ yt pl:PLC19EACF93A23928B~Analog Integrated Circuit Design, Prof. Nagendra Krishnapura (playlist)~YouTube
+@ yt pl:PLbMVogVj5nJRlMz5diOg9wBizaU6-egJc~Electronics: Analog IC Design (playlist)~YouTube
+@ yt pl:PLc7Gz02Znph-c2-ssFpRrzYwbzplXfXUT~New Analog Circuit Design, Prof. Ali Hajimiri, Caltech (playlist)~YouTube
+@ yt pl:PLc7Gz02Znph8d2777p1PUrfPL-8nfj8oZ~Analog Circuit Design, Prof. Ali Hajimiri, Caltech (playlist)~YouTube
+## Every video by chapter || 按章节的全部视频 [1]
+The list below is built from the chapters. || 下表由各章节自动汇总。
+@ ytlist
+! The links were found by web search on 28 December 2026. Playback was not tested, and uploaders can remove videos or block embedding. If a player stays blank, use “Open on YouTube”. || 链接于 2026 年 12 月 28 日通过网页搜索找到，未逐一试播；上传者可能删除视频或禁止嵌入。播放器空白时请点“在 YouTube 打开”。
+rel refs books and papers || 书籍与论文
+=== glossary ap | Glossary | 术语表
+> Short meanings in both languages. || 双语简明释义。
+@ glossary
+=== refs ap | References and further reading | 参考文献与延伸阅读
+> Textbooks first, then classic papers. Listed as further reading; this book's text and figures are original. || 先教材，后经典论文。列作延伸阅读；本书文字与插图为原创。
+! These books and papers are listed from general knowledge as further reading. They were not re-read for this book, so check the edition and details before citing one. || 这些书和论文是凭常识列出的延伸阅读，编写本书时未逐一重读；引用前请核对版本与细节。
+## Suggested order || 建议阅读顺序 [1]
+1. Razavi, Design of Analog CMOS Integrated Circuits: the main companion. || Razavi《模拟 CMOS 集成电路设计》：主教材。
+2. Gray, Hurst, Lewis and Meyer: deeper theory. || Gray 等：理论更深。
+3. Allen and Holberg: design procedures. || Allen & Holberg：设计流程。
+4. Carusone, Johns and Martin: switched capacitor and converters. || Carusone 等：开关电容与数据转换。
+5. Sansen, and Jespers with Murmann: sizing intuition and gm/ID. || Sansen 以及 Jespers 与 Murmann：定尺寸直觉与 gm/ID。
+@ refs

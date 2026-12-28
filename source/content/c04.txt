@@ -1,0 +1,232 @@
+=== noisebasic noise | Noise: the basics | 噪声基础
+> Noise is random, so we cannot predict its value, only its average power and how that power is spread over frequency. || 噪声是随机的，无法预测瞬时值，只能描述平均功率及其随频率的分布。
+@ noisewave
+$ \overline{v_{n}^{2}} = ∫ S_{v}(f)\,df || Spectral density S_{v} in V²/Hz, or its square root in nV/√Hz. Integrate over the band you care about. || 功率谱密度单位 V²/Hz，开方即 nV/√Hz；在关心的频带内积分。
+## Rules of combination || 合成规则 [2]
+- Uncorrelated sources add as powers: v² = v1² + v2². || 不相关噪声按功率相加。
+- Through a transfer function, density is multiplied by |H(f)|². || 经传递函数时谱密度乘以 |H(f)|²。
+- A single-pole filter has noise bandwidth (π/2)·f_{−3dB}. || 单极点滤波器的等效噪声带宽是 (π/2)·f_{−3dB}。
+- Peak-to-peak of Gaussian noise is about 6.6 times rms (exceeded 0.1 % of the time). || 高斯噪声峰峰值约为有效值的 6.6 倍（0.1 % 时间超出）。
+! Two 10 nV sources give 14 nV, not 20. Attack the largest contributor first. || 两个 10 nV 合成是 14 nV 而非 20 nV；先解决最大的那个。
+@ yt pl:PLBTAp4MQemkNwWEZY6l5QtgiYU7IF5p5W~Noise in Electronic Circuits, Behzad Razavi (playlist)~YouTube
+@ yt yYhW0G6RI-U~Introduction to MOSFET Noise~Lecture video
+rel devnoise where device noise comes from || 器件噪声来源
+ref razavi gray
+=== devnoise noise | Thermal and flicker noise | 热噪声与闪烁噪声
+> Electrons jiggle with temperature (white noise) and get trapped and released at the oxide (noise that grows at low frequency). || 电子随温度扰动产生白噪声；在氧化层界面被俘获释放则产生低频增强的噪声。
+@ mosnoise
+$ S_{v,R} = 4kTR,   S_{i,R} = \f{4kT}{R} || A 1 kΩ resistor gives about 4 nV/√Hz at room temperature. || 室温下 1 kΩ 电阻约 4 nV/√Hz。
+$ S_{i,MOS} = 4kTγg_{m} || γ ≈ 2/3 for long channel in saturation, often 1 or more for short channel. || 长沟道饱和时 γ≈2/3，短沟道常为 1 或更大。
+$ S_{v,1/f} = \f{K}{C_{ox}WL}·\f{1}{f} || Reduce with gate area. PMOS is often quieter than NMOS. || 增大栅面积可降低；PMOS 通常比 NMOS 安静。
+The corner frequency where the two are equal ranges from tens of kHz to many MHz in small devices. || 两者相等的转折频率从数十 kHz 到小器件的数 MHz 以上。
+| Other noise ^^ 其他噪声 | Where ^^ 出现处 |
+| Shot noise 2qI ^^ 散粒噪声 | Junctions, subthreshold, gate leakage ^^ 结、亚阈值、栅漏电 |
+| Random telegraph noise ^^ 随机电报噪声 | Very small transistors ^^ 极小尺寸管 |
+rel inref refer it all to the input || 全部折算到输入
+rel cancel moving signals away from 1/f || 把信号搬离 1/f 区
+ref razavi enz
+=== inref noise | Input-referred noise | 输入参考噪声
+> To compare circuits fairly, ask what noise at the input would explain the noise seen at the output. || 要公平比较电路，就问：输入端需要多大噪声，才能解释输出端看到的噪声。
+$ \overline{v_{n,in}^{2}} = \f{\overline{v_{n,out}^{2}}}{|A_{v}|^{2}} || Then compare directly with the signal. || 之后可直接与信号比较。
+If the source impedance is high or the input is capacitive, one voltage source is not enough; add an input current noise source too. || 当信号源阻抗高或输入呈容性时，只用电压源不够，还需加输入噪声电流源。
+## Cascaded stages || 级联 [2]
+$ \overline{v_{in}^{2}} = v_{1}^{2} + \f{v_{2}^{2}}{A_{1}^{2}} + \f{v_{3}^{2}}{A_{1}^{2}A_{2}^{2}} || The first stage dominates when it has gain: spend current and area there. || 第一级有增益时它占主导：电流和面积花在第一级。
+@ yt uz2iGV7iOcg~Input referred noise, amplifier fundamentals~Analog & Mixed VLSI Design
+@ yt 4DtOBZyePDA~Lecture 31: Input referred noise with examples; noise in a cascode~Lecture video
+rel noisestage apply it to each stage || 应用到各级
+ref razavi gray
+=== noisestage noise | Noise in single stages | 单级电路的噪声
+> Every device adds noise; what matters is its gain to the output compared with the signal's gain. || 每个器件都贡献噪声，关键是它到输出的增益相对信号增益有多大。
+$ \overline{v_{in}^{2}}(CS) = 4kT(\f{γ}{g_{m}} + \f{1}{g_{m}^{2}R_{D}}) || Common source: raise g_{m} of the input device. || 共源级：提高输入管 g_{m}。
+$ \overline{v_{in}^{2}}(load) = 4kTγ\f{g_{m2}}{g_{m1}^{2}} || Current-source load: make its g_{m} small (large overdrive). || 电流源负载：让它的 g_{m} 小（过驱动大）。
+| Stage ^^ 组态 | Key point ^^ 要点 |
+| Common gate ^^ 共栅 | Current noise of the bias source appears directly at the input ^^ 偏置源噪声电流直达输入 |
+| Follower ^^ 源随 | Noisy, and no voltage gain to hide later noise ^^ 噪声大且无增益压低后级噪声 |
+| Cascode ^^ 级联 | Cascode device contributes little at low frequency ^^ 共栅管低频贡献很小 |
+! Simple design rule: high g_{m} where the signal is, low g_{m} where only bias current flows. || 简单准则：信号管 g_{m} 要大，纯偏置管 g_{m} 要小。
+@ yt BvLycqINNA4~L18A: Input referred noise of the common gate amplifier~Lecture video
+rel noiseota the amplifier version || 放大器版本
+ref razavi
+=== noiseota noise | Noise in differential amplifiers and OTAs | 差分放大器与 OTA 的噪声
+> Four transistors usually set the noise: the input pair and the load devices. The tail mostly cancels. || 噪声通常由四个管子决定：输入对和负载管；尾管噪声基本抵消。
+$ S_{v,in} = 8kTγ\f{1}{g_{m1}}(1 + \f{g_{m3}}{g_{m1}}) || Thermal noise of a five-transistor OTA. || 五管 OTA 的热噪声。
+## Integrated noise in closed loop || 闭环积分噪声 [3]
+For a single-pole amplifier in feedback factor β with load C_{L}: || 单极点放大器、反馈系数 β、负载 C_{L}：
+$ \overline{v_{out}^{2}} ≈ \f{2γkT}{βC_{L}}(1 + \f{g_{m3}}{g_{m1}}) || Set by capacitance, not by current: more g_{m} raises bandwidth by the same factor it lowers density. || 由电容决定而非电流：g_{m} 增大降低密度的同时等比加宽带宽。
+## Example || 例题 [2]
+β = 0.5, C_{L} = 1 pF, γ = 1, mirror ratio term 1.6: v²≈ 2×4.14e−21×1.6/(0.5e−12) = 2.65e−8 V², about 163 µVrms. || β=0.5、C_{L}=1 pF、γ=1、镜像项 1.6：约 163 µVrms。
+@ yt X3o7VsUxijE~Lecture 41: Differential pair noise, offset, slew rate~Lecture video
+@ yt eTCZdiZGgNc~Lecture 48: Two stage opamp frequency response and noise~Lecture video
+rel ktc the capacitor limit || 电容极限
+ref razavi krishnapura
+=== ktc noise | kT/C noise | kT/C 噪声
+> Any resistor charging a capacitor leaves the same total noise on it, whatever the resistance. Only a bigger capacitor helps. || 电阻给电容充电后留下的总噪声与阻值无关，只有加大电容才能降低。
+@ ktclab
+$ \overline{v_{n}^{2}} = \f{kT}{C} || 1 pF gives 64 µVrms; 1 fF gives 2 mV. Sets sampling capacitors in ADCs. || 1 pF 对应 64 µVrms，1 fF 对应 2 mV。决定 ADC 采样电容。
+More resistance raises the noise density but cuts the bandwidth by the same factor. || 阻值大噪声密度高，但带宽按同样倍数变窄。
+## Capacitance for N bits || N 位需要的电容 [3]
+$ \f{kT}{C} ≤ \f{Δ^{2}}{12},  Δ = \f{V_{FS}}{2^{N}} || Keeping sampling noise below quantisation noise: every extra bit needs 4 times the capacitance. || 采样噪声低于量化噪声：每多 1 位电容要 4 倍。
+rel sh sampling circuits || 采样电路
+rel sar the sampling capacitor of an ADC || ADC 采样电容
+ref razavi pelgrombook
+=== mismatch noise | Mismatch | 失配
+> Two transistors drawn alike still differ a little, and the difference shrinks with the square root of their area. || 画得一模一样的两个管子仍略有差异，差异随面积平方根反比缩小。
+@ pelgrom
+@ viz3d centroid~Common-centroid pair with dummies~带虚拟器件的共质心对管
+$ σ(ΔV_{TH}) = \f{A_{VT}}{√{WL}} || Pelgrom's law. A_{VT} is a few mV·µm, roughly proportional to oxide thickness in older nodes. || Pelgrom 定律；A_{VT} 为几 mV·µm，在较老节点大致与氧化层厚度成正比。
+| Kind ^^ 类型 | Cause ^^ 原因 | Cure ^^ 对策 |
+| Random ^^ 随机 | Dopant and edge fluctuation ^^ 掺杂与边缘涨落 | Area, calibration ^^ 面积、校准 |
+| Gradient ^^ 梯度 | Oxide, stress, temperature across die ^^ 芯片上的氧化层、应力、温度变化 | Common centroid ^^ 共质心 |
+| Systematic ^^ 系统性 | Unequal V_{DS}, layout surroundings ^^ V_{DS} 不等、版图环境不同 | Cascode, dummies, same orientation ^^ 级联、虚拟管、同方向 |
+@ yt QvyyCFOEPAA~Process Variations: Sources of Random Mismatch~Lecture video
+@ yt 3Z6ptRB_7Q4~Every Transistor on Your Chip Is the Wrong Size~Video
+rel offset the resulting offset voltage || 导致的失调电压
+rel matchlayout layout for matching || 匹配版图
+ref pelgrom hastings
+=== offset noise | Offset voltage | 失调电压
+> Mismatch shows up as a small input voltage needed to balance an amplifier or comparator. || 失配表现为让放大器或比较器平衡所需的一个小输入电压。
+$ V_{OS} = ΔV_{TH1,2} + \f{g_{m3}}{g_{m1}}ΔV_{TH3,4} + \f{V_{ov}}{2}(\f{ΔR}{R} + \f{Δ(W/L)}{W/L}) || Input pair appears directly; load mismatch is divided by g_{m1}/g_{m3}. || 输入对直接出现，负载失配除以 g_{m1}/g_{m3}。
+## Budget example || 预算示例 [2]
+Offsets add as squares. With σ1 = 1.2 mV for the pair and 0.6 mV from the mirror, total σ = 1.34 mV, so three sigma is about 4 mV. || 失调按平方和：输入对 σ=1.2 mV、镜像折合 0.6 mV，总 σ=1.34 mV，3σ 约 4 mV。
+! Offset also drifts with temperature and limits CMRR and PSRR. || 失调还随温度漂移，并限制 CMRR 与 PSRR。
+@ yt cQpTcQ48t54~Offset calculation of the 5T OTA~Anuj Chauhan
+@ yt biZ30H4bhks~Offset voltage in op-amps (Amplifiers #8)~Lecture video
+rel cancel how to remove it || 如何消除
+ref razavi
+=== cancel noise | Offset and flicker cancellation | 失调与闪烁噪声消除
+> Either measure the error and subtract it, or move the signal to a frequency where the error is not. || 要么测出误差再减掉，要么把信号搬到没有误差的频率上。
+@ chop
+## Techniques || 技术 [3]
+| Technique ^^ 技术 | How ^^ 方法 | Trade-off ^^ 代价 |
+| Auto-zero ^^ 自动归零 | Store offset on a capacitor, then subtract ^^ 把失调存在电容上再相减 | Noise folds into the band; needs idle time ^^ 噪声混叠、需空闲时间 |
+| Correlated double sampling ^^ 相关双采样 | Sample twice and take the difference ^^ 两次采样取差 | Sampled systems only ^^ 仅离散时间 |
+| Chopping ^^ 斩波 | Swap the signal up in frequency before the amplifier and back after ^^ 放大前调制到高频、放大后解调 | Ripple at chop frequency ^^ 斩波频率纹波 |
+| Trimming ^^ 修调 | Adjust once at test ^^ 测试时一次性调整 | Cost; drifts remain ^^ 成本、漂移仍在 |
+| Calibration (digital) ^^ 数字校准 | Measure and correct in logic ^^ 逻辑中测量并修正 | Area and time ^^ 面积与时间 |
+@ yt oibJUt6QkwI~EEVblog #24: Chopper Operational Amplifiers~EEVblog
+@ yt 1n0uHdbSz_M~Design of Analog CMOS ICs: Offset Cancellation (sample lecture)~Lecture video
+rel scamp switched-capacitor circuits that do this || 实现它的开关电容电路
+ref enztemes razavi
+=== linear noise | Linearity and distortion | 线性度与失真
+> A transistor's curve is not straight, so a pure tone comes out with harmonics and two tones make new ones between them. || 晶体管特性不是直线，纯正弦输出带谐波，两个音还会产生新的互调分量。
+@ distort
+$ y = α_{1}x + α_{2}x^{2} + α_{3}x^{3} || Weakly nonlinear model. || 弱非线性模型。
+$ HD_{2} ≈ \f{α_{2}A}{2α_{1}},   HD_{3} ≈ \f{α_{3}A^{2}}{4α_{1}},   IM_{3} ≈ \f{3α_{3}A^{2}}{4α_{1}} || Third-order intermodulation lands next to the signals, where no filter can remove it. || 三阶互调落在信号旁边，滤波器去不掉。
+## How to improve || 改善方法 [3]
+- Differential circuits cancel even order. || 差分结构抵消偶次项。
+- Feedback reduces distortion by about the loop gain. || 负反馈使失真按环路增益下降。
+- More overdrive or source degeneration widens the linear range. || 增大过驱动或加源极反馈扩展线性范围。
+- Keep devices saturated across the whole swing. || 保证全摆幅内器件饱和。
+| Metric ^^ 指标 | Meaning ^^ 含义 |
+| THD | Total harmonic distortion ^^ 总谐波失真 |
+| IIP3 | Extrapolated input where IM3 meets the signal ^^ IM3 与基波外推交点 |
+| P1dB | Gain compressed by 1 dB ^^ 增益压缩 1 dB 点 |
+| SFDR | Largest signal over largest spur ^^ 信号与最大杂散之比 |
+rel csdeg linearise by degeneration || 源极反馈线性化
+rel fbbasic linearise by feedback || 反馈线性化
+ref razavi razavirf
+
+=== fbbasic fb | Feedback: the basics | 反馈基础
+> Compare the output with what you wanted and correct the difference. You give away gain and get accuracy, linearity and bandwidth back. || 把输出与期望比较并修正差值。牺牲增益，换回精度、线性和带宽。
+@ sch fbblock~The feedback loop~反馈环路
+$ A_{CL} = \f{A}{1 + βA} ≈ \f{1}{β}(1 − \f{1}{βA}) || βA is the loop gain T. The relative gain error is about 1/T. || βA 为环路增益 T，相对增益误差约 1/T。
+| Property ^^ 特性 | Effect of feedback ^^ 反馈的影响 |
+| Gain accuracy ^^ 增益精度 | Set by β (a resistor or capacitor ratio) ^^ 由 β 决定（电阻或电容比） |
+| Bandwidth ^^ 带宽 | × (1+T) |
+| Distortion ^^ 失真 | ÷ (1+T) |
+| Input/output impedance ^^ 输入输出阻抗 | × or ÷ (1+T) depending on connection ^^ 视接法乘或除 (1+T) |
+| Stability ^^ 稳定性 | New risk ^^ 新的风险 |
+## Why it works || 为何有效 [2]
+With β = 0.1 and A = 1000 the gain is 9.90. If A halves to 500 the gain is 9.80: a 50 % change becomes 1 %. || β=0.1、A=1000 时增益 9.90；A 减半到 500 时为 9.80：50 % 变化变成 1 %。
+@ yt 87vkoxaI9DQ~Feedback Circuit Analysis and Design (Overview)~Lecture video
+@ yt lJ4oBi171dA~Lecture 34: CMOS inverter, Class AB stage, non-linearity in negative feedback~Lecture video
+rel fbtopo the four connections || 四种接法
+rel stability the price || 代价
+ref razavi black
+=== fbtopo fb | The four feedback topologies | 四种反馈拓扑
+> Sense voltage or current at the output; return voltage or current at the input. Each choice moves the impedances a different way. || 输出端取电压或电流，输入端返回电压或电流。每种组合对阻抗的影响不同。
+@ fbfour
+| Sense–return ^^ 取样-返回 | Stabilises ^^ 稳定的量 | R_{in} | R_{out} |
+| Voltage–voltage (series-shunt) ^^ 电压串联 | Voltage gain ^^ 电压增益 | × (1+T) | ÷ (1+T) |
+| Current–voltage (series-series) ^^ 电流串联 | Transconductance ^^ 跨导 | × (1+T) | × (1+T) |
+| Voltage–current (shunt-shunt) ^^ 电压并联 | Transresistance ^^ 跨阻 | ÷ (1+T) | ÷ (1+T) |
+| Current–current (shunt-series) ^^ 电流并联 | Current gain ^^ 电流增益 | ÷ (1+T) | × (1+T) |
+## Spot them || 识别方法 [2]
+- Sensing in parallel with the load measures voltage; in series measures current. || 与负载并联取样测电压，串联测电流。
+- Returning in series with the input adds voltages; in parallel adds currents. || 与输入串联返回加电压，并联返回加电流。
+- Source degeneration is current–voltage; a transimpedance amplifier is voltage–current; a follower is voltage–voltage. || 源极反馈是电流串联；跨阻放大器是电压并联；源随器是电压串联。
+@ yt i7IpMSpj1eQ~Analog Electronics I: Feedback Topologies (Lecture 29)~Lecture video
+rel tia a voltage–current example || 电压并联实例
+ref razavi gray
+=== loading fb | Loading effects and measuring loop gain | 负载效应与环路增益测量
+> The feedback network draws current too, and breaking a loop to measure it must not disturb the circuit. || 反馈网络本身也吃电流；断开环路测量时不能破坏原电路。
+$ T = −\f{V_{returned}}{V_{injected}} || Loop gain: set the input to zero, break the loop, inject, see what returns. || 环路增益：输入置零、断环、注入、看返回。
+## Methods || 方法 [3]
+| Method ^^ 方法 | Note ^^ 说明 |
+| Replica loading ^^ 复制负载 | Break the loop and put a copy of the impedance you cut off ^^ 断开处接一个等效阻抗副本 |
+| Middlebrook double injection ^^ Middlebrook 双注入 | Voltage and current injection combined; loop stays closed at DC ^^ 电压电流两次注入合成，直流环路保持闭合 |
+| Simulator stb analysis ^^ 仿真器 stb 分析 | Tian's method inside Spectre and others ^^ Spectre 等内置 Tian 方法 |
+| Blackman's formula ^^ Blackman 公式 | Impedance with feedback: Z = Z_{0}(1+T_{short})/(1+T_{open}) ^^ 求闭环阻抗 |
+! For fully differential loops, check both the differential and the common-mode loops. || 全差分电路要分别检查差模环和共模环。
+@ yt y5ojZXpdbFk~Analog IC: session 21~Lecture video
+rel stability use the loop gain || 使用环路增益
+ref middlebrook tian blackman
+=== stability fb | Stability | 稳定性
+> If the signal returns after one trip round the loop in phase with itself and no smaller, it grows: the amplifier becomes an oscillator. || 若信号绕环一圈后同相且不衰减，它就会越来越大：放大器变成振荡器。
+$ T(jω) = −1,  i.e. |T| = 1 and ∠T = −180° || Barkhausen condition: the point to stay away from. || 巴克豪森条件：要远离的点。
+| Margin ^^ 裕度 | Definition ^^ 定义 | Usual target ^^ 常用目标 |
+| Phase margin ^^ 相位裕度 | 180° + phase at |T| = 1 ^^ 增益为 1 处相位加 180° | 45° – 70° |
+| Gain margin ^^ 增益裕度 | −|T| in dB at −180° ^^ −180° 处增益的负值 | > 10 dB |
+## Poles count || 极点数量 [2]
+One pole can add only 90°: always stable. Two poles approach 180°: ringing. Three or more poles can cross −180° while gain is still above one. || 单极点最多 90°，恒稳定；两极点接近 180°，振铃；三个及以上可在增益大于 1 时越过 −180°。
+! Feedback factor matters: unity gain (β = 1) is usually the hardest case. || 反馈系数有影响：单位增益（β=1）通常最难稳定。
+@ yt WKOpDZwyFSA~Stability (gain and phase) margins via Bode plot (Lecture 18, Part III)~Lecture video
+@ yt VG39sFUutkY~Phase Margin: Stability and Frequency Compensation~Analog & Mixed VLSI Design
+rel pm what the margin looks like in time || 裕度在时域的表现
+rel miller making it stable || 使其稳定
+ref razavi bode
+=== pm fb | Phase margin and settling | 相位裕度与建立时间
+> Margin shows up in the time domain as overshoot and ringing. || 相位裕度在时域表现为过冲和振铃。
+@ pmstep
+| Phase margin ^^ 相位裕度 | Behaviour ^^ 表现 |
+| 45° | About 23 % step overshoot, peaking in frequency ^^ 阶跃过冲约 23 %，频响尖峰 |
+| 60° | About 9 % overshoot, common choice ^^ 过冲约 9 %，常用 |
+| 72° | Nearly no overshoot, flat response ^^ 几乎无过冲、响应平坦 |
+| 90° | Single-pole, slower ^^ 单极点、较慢 |
+$ t_{settle} ≈ \f{ln(1/ε)}{2πβ·GBW} || Linear settling of a single-pole loop to accuracy ε. For 0.1 %, about 7 time constants. || 单极点环路建立到精度 ε；0.1 % 约需 7 个时间常数。
+! A pole–zero doublet inside the band creates a slow settling tail that an AC plot barely shows. Check the step response. || 带内零极点对会造成缓慢的建立“拖尾”，AC 图几乎看不出，要看阶跃响应。
+@ yt Jd9wcvnmdYc~How much Phase Margin is Adequate?~Analog & Mixed VLSI Design
+@ yt VQPohnv5Q2M~Lecture 15: Two-stage Miller OTA; phase margin vs time-domain response~Lecture video
+rel slew the large-signal part of settling || 建立中的大信号部分
+ref razavi gray
+=== miller fb | Miller compensation and the right-half-plane zero | 密勒补偿与右半平面零点
+> A capacitor across the second stage pushes one pole down and the other up, separating them. || 在第二级跨接电容，把一个极点压低、另一个推高，两极点分开。
+@ miller
+@ sch twostage~Two-stage Miller-compensated amplifier~两级密勒补偿放大器
+$ ω_{p1} ≈ \f{1}{g_{m2}R_{1}R_{2}C_{c}},  ω_{p2} ≈ \f{g_{m2}}{C_{L}},  GBW = \f{g_{m1}}{C_{c}} || Dominant pole, output pole and unity-gain frequency. || 主极点、输出极点与单位增益频率。
+$ ω_{z} = \f{1}{C_{c}(1/g_{m2} − R_{z})} || C_{c} feeds signal forward, creating a right-half-plane zero at g_{m2}/C_{c}. A series resistor moves it. || C_{c} 的前馈产生 g_{m2}/C_{c} 处右半平面零点；串电阻可移动它。
+| R_{z} choice ^^ R_{z} 取值 | Zero ^^ 零点 |
+| 0 | Right half plane ^^ 右半平面 |
+| 1/g_{m2} | Pushed to infinity ^^ 推到无穷远 |
+| (C_{c}+C_{L})/(g_{m2}C_{c}) | Cancels the second pole ^^ 抵消第二极点 |
+## Rule of thumb || 经验法则 [2]
+For 60° margin keep p2 ≥ 2.2×GBW and the zero ≥ 10×GBW: then C_{c} ≥ 0.22 C_{L}. || 要 60° 裕度，p2≥2.2×GBW、零点≥10×GBW，则 C_{c}≥0.22 C_{L}。
+@ yt Bz_aPl96qXo~#20 Simple Miller Compensation in two stage CMOS amplifiers~Lecture video
+@ yt 4URf-yHkOpw~ECE 3110 Lecture 17b: Small-signal analysis of pole splitting~Lecture video
+@ yt P3SVxWxJbRA~Miller Compensation: effect of the zero in the RHP~Lecture video
+rel twostage the full op amp || 完整运放
+rel comp2 better ways || 更好的方法
+ref razavi allen solomon
+=== comp2 fb | Advanced compensation | 进阶补偿技术
+> Block the forward path through the capacitor, or add fast paths around slow stages. || 切断电容的前向通路，或给慢级旁路一条快路。
+| Method ^^ 方法 | Idea ^^ 思路 | Gain ^^ 好处 |
+| Buffer in series with C_{c} ^^ 电容串缓冲 | One-way capacitor ^^ 单向电容 | Removes the zero ^^ 去掉零点 |
+| Cascode (Ahuja) compensation ^^ 级联补偿 | Return C_{c} to a cascode source ^^ C_{c} 接到共栅管源极 | Higher second pole, better PSRR ^^ 第二极点更高、PSRR 更好 |
+| Nested Miller ^^ 嵌套密勒 | One capacitor per inner loop, three stages ^^ 三级、逐层电容 | Gain at low supply, needs large C ^^ 低压高增益，但带宽代价大 |
+| Feed-forward zero ^^ 前馈零点 | Fast path summing at the output ^^ 快速支路在输出求和 | More bandwidth; doublet risk ^^ 带宽更大、有零极点对风险 |
+| Load-capacitor compensation ^^ 负载电容补偿 | Output pole is dominant ^^ 输出极点为主极点 | Natural for one-stage OTAs ^^ 单级 OTA 天然如此 |
+| Adaptive compensation ^^ 自适应补偿 | Zero tracks load current ^^ 零点跟随负载电流 | Used in LDOs ^^ LDO 中常用 |
+@ yt muJc6MaB_5M~Two Stage Opamp: Miller compensation analysis~Lecture video
+@ yt SGs5L_ROfBI~Design of CMOS Analog ICs: Class-AB Amplifiers~Lecture video
+rel ldo compensation in regulators || 稳压器中的补偿
+ref ahuja leung2001 razavi

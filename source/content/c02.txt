@@ -1,0 +1,228 @@
+=== ampbasic amp | Amplifier basics | 放大器基础
+> An amplifier is described by how much it multiplies, how far the output can move, how fast it responds and what it costs. || 描述一个放大器，就看放大多少、输出能走多远、响应多快、代价多大。
+## The numbers || 指标 [1]
+| Term ^^ 术语 | Meaning ^^ 含义 |
+| Voltage gain A_{v} ^^ 电压增益 | ΔVout/ΔVin at the bias point ^^ 偏置点处的斜率 |
+| Input / output impedance ^^ 输入输出阻抗 | What it asks from the source and can drive ^^ 对信号源的要求与带载能力 |
+| Output swing ^^ 输出摆幅 | Voltage range with all devices still saturated ^^ 各管仍饱和的输出范围 |
+| Bandwidth ^^ 带宽 | Frequency where gain falls by 3 dB ^^ 增益下降 3 dB 的频率 |
+| Linearity ^^ 线性度 | How constant the gain stays ^^ 增益随信号变化的程度 |
+$ A_{v} = −G_{m}R_{out} || The master equation: short-circuit transconductance times output resistance. || 总公式：短路跨导乘以输出电阻。
+## The four single-transistor roles || 单管的四种接法 [1]
+| Stage ^^ 组态 | In ^^ 输入 | Out ^^ 输出 | Character ^^ 特点 |
+| Common source ^^ 共源 | Gate ^^ 栅 | Drain ^^ 漏 | Voltage gain, inverting ^^ 有电压增益、反相 |
+| Source follower ^^ 源随 | Gate ^^ 栅 | Source ^^ 源 | Buffer, gain < 1 ^^ 缓冲、增益小于 1 |
+| Common gate ^^ 共栅 | Source ^^ 源 | Drain ^^ 漏 | Low input impedance ^^ 低输入阻抗 |
+| Cascode ^^ 共源共栅 | Gate ^^ 栅 | Upper drain ^^ 上管漏 | Very high gain ^^ 高增益 |
+rel cs start with common source || 从共源开始
+rel gmro the Gm·Rout method || Gm·Rout 方法
+ref razavi gray
+=== cs amp | Common source with a resistor load | 电阻负载共源级
+> The basic voltage amplifier: the gate voltage sets a current, the load resistor turns it back into a larger voltage. || 最基本的电压放大器：栅压决定电流，负载电阻把电流变回更大的电压。
+@ sch cs~Common source~共源放大器
+@ cslab
+## Large-signal picture || 大信号图像 [1]
+1. Input below V_{TH}: transistor off, output at VDD. || 输入低于 V_{TH}：管子关断，输出为 VDD。
+2. Input above V_{TH}: saturation, output falls quickly. This steep part is where we amplify. || 超过 V_{TH}：进入饱和，输出快速下降，陡峭段用于放大。
+3. Input higher still: triode, gain collapses. || 输入再高：进入线性区，增益崩塌。
+## Gain || 增益 [1]
+$ A_{v} = −g_{m}(R_{D} ∥ r_{o}) || Ignoring r_{o}: A_{v} = −g_{m}R_{D} = −2V_{RD}/V_{ov}. || 忽略 r_{o}：A_{v} = −g_{m}R_{D} = −2V_{RD}/V_{ov}。
+## Worked example || 例题 [2]
+VDD 1.8 V, drop across R_{D} 0.9 V, overdrive 0.2 V: gain ≈ −2×0.9/0.2 = −9. With I_{D} = 100 µA, R_{D} = 9 kΩ and g_{m} = 1 mS. || VDD=1.8 V，R_{D} 压降 0.9 V，过驱动 0.2 V：增益约 −9。若 I_{D}=100 µA，则 R_{D}=9 kΩ，g_{m}=1 mS。
+! The formula −2V_{RD}/V_{ov} shows the limit: gain is bounded by how much DC voltage you can spend on the resistor. Hence active loads. || 公式 −2V_{RD}/V_{ov} 说明了上限：增益受电阻上可分配的直流压降限制，所以要用有源负载。
++ Simple, linear load, wide bandwidth || 简单、负载线性、带宽宽
+~ Low gain at low supply, resistor spread of ±20 % || 低压下增益低、电阻偏差 ±20 %
+@ yt UTo4IGXxzlk~Razavi Electronics 1, Lec 35, Common-Source Stage I~Behzad Razavi lectures
+rel csload replace the resistor with a transistor || 用晶体管替代电阻
+rel csfreq its frequency response || 它的频率响应
+ref razavi gray
+=== csload amp | Diode-connected and current-source loads | 二极管负载与电流源负载
+> A transistor makes a better load than a resistor: either very predictable gain or very high gain. || 用晶体管做负载比电阻好：要么增益很确定，要么增益很高。
+@ sch csdio~Diode-connected load~二极管接法负载
+## Diode-connected load || 二极管接法负载 [2]
+A transistor with gate tied to drain looks like a resistor of 1/g_{m2}. || 栅漏相连的晶体管等效为 1/g_{m2} 的电阻。
+$ A_{v} ≈ −\f{g_{m1}}{g_{m2}} = −√{\f{μ_{n}(W/L)_{1}}{μ_{p}(W/L)_{2}}} || A ratio of geometry: stable over process and temperature, very linear, but small (often under 5). || 只由尺寸比决定：随工艺温度稳定、线性好，但很小（常小于 5）。
+@ sch cscs~Current-source load~电流源负载
+## Current-source load || 电流源负载 [2]
+$ A_{v} = −g_{m1}(r_{o1} ∥ r_{o2}) || Typically 20 to 60 in a mature process. Make L longer for more. || 成熟工艺下典型 20 到 60；加长 L 可提高。
+The output DC level is now poorly defined: two current sources in series fight each other. A feedback loop must set it. || 此时输出直流电平不确定：两个电流源串联互相“较劲”，必须靠反馈来确定。
+| Load ^^ 负载 | Gain ^^ 增益 | Swing ^^ 摆幅 | Bias ^^ 偏置 |
+| Resistor ^^ 电阻 | Low ^^ 低 | Fair ^^ 一般 | Easy ^^ 容易 |
+| Diode ^^ 二极管 | Low, accurate ^^ 低而准 | Poor ^^ 差 | Easy ^^ 容易 |
+| Current source ^^ 电流源 | High ^^ 高 | Good ^^ 好 | Needs feedback ^^ 需反馈 |
+| Triode device ^^ 线性区管 | Low ^^ 低 | Good ^^ 好 | PVT-sensitive ^^ 对 PVT 敏感 |
+@ yt cfxXMapFyzU~MOSFET Amplifiers~Lecture video
+rel ota5 the mirror load that also sets the DC level || 同时确定直流电平的镜像负载
+rel cmfb setting output common mode by feedback || 用反馈确定输出共模
+ref razavi
+=== inverter amp | The inverter as an amplifier | 用反相器做放大器
+> Drive both gates and the same current gives the sum of two transconductances. || 同时驱动两个栅，同一份电流换来两个跨导之和。
+@ sch invamp~Self-biased inverter amplifier~自偏置反相放大器
+## Gain and use || 增益与应用 [2]
+$ A_{v} = −(g_{mn} + g_{mp})(r_{on} ∥ r_{op}) || Current reuse: about twice the g_{m} per ampere. || 电流复用：单位电流跨导约翻倍。
+A large resistor from output to input self-biases it at the middle of the transfer curve. It appears in crystal oscillators, clock buffers, low-voltage amplifiers and as the core of ring-amplifier and time-based designs. || 输出到输入接一个大电阻，使其自偏置在转移曲线中点。常见于晶体振荡器、时钟缓冲、低压放大器以及环形放大器等设计。
++ Best g_{m} per current, rail-to-rail output || 单位电流 g_{m} 最高、输出近轨到轨
++ Works at low supply, scales well || 低压可用、随工艺缩放好
+~ Bias current and gain change strongly with PVT || 偏置电流与增益随 PVT 变化大
+~ Poor supply rejection || 电源抑制差
+rel xtal the classic Pierce oscillator || 经典 Pierce 振荡器
+rel outstage push-pull output stages || 推挽输出级
+ref nauta razavi
+=== csdeg amp | Source degeneration | 源极负反馈
+> Put a resistor under the source and the transistor regulates itself: less gain, much better linearity and output resistance. || 在源极下面串一个电阻，晶体管就能自我调节：增益变小，线性度和输出电阻大幅改善。
+@ sch csdeg~Degenerated common source~带源极电阻的共源级
+@ degen
+$ G_{m} ≈ \f{g_{m}}{1 + g_{m}R_{S}} → \f{1}{R_{S}} || When g_{m}R_{S} is large the gain no longer depends on the transistor. || g_{m}R_{S} 很大时增益不再取决于晶体管。
+$ A_{v} ≈ −\f{R_{D}}{R_{S} + 1/g_{m}} || Read it as: resistance at the drain divided by resistance in the source path. || 读法：漏端电阻除以源端通路电阻。
+$ R_{out} = [1 + (g_{m}+g_{mb})r_{o}]R_{S} + r_{o} || Degeneration boosts output resistance, which current sources exploit. || 负反馈提高输出电阻，电流源正好利用。
++ Linear, gain set by resistor ratio, higher R_{out} || 线性好、增益由电阻比定、输出电阻高
+~ Loses gain and headroom, resistor adds noise || 损失增益与电压余度、电阻引入噪声
+@ yt qc6pDZJqFRs~Razavi Electronics 1, Lec 38, Common-Source Stage with Degeneration~Behzad Razavi lectures
+rel fbbasic this is local feedback || 这是局部负反馈
+rel linear linearity and harmonics || 线性度与谐波
+ref razavi gray
+=== sf amp | Source follower | 源极跟随器
+> A buffer: the source follows the gate, offering current to a load without loading the previous stage. || 缓冲器：源跟着栅走，为负载提供电流而不拖累前级。
+@ sch sf~Source follower~源极跟随器
+$ A_{v} = \f{g_{m}R_{L}}{1 + (g_{m}+g_{mb})R_{L}} || With an ideal current source load it tends to g_{m}/(g_{m}+g_{mb}), about 0.8 to 0.9. || 理想电流源负载时约 g_{m}/(g_{m}+g_{mb})，即 0.8 到 0.9。
+$ R_{out} = \f{1}{g_{m} + g_{mb}} ∥ r_{o} || Low output resistance. || 输出电阻低。
+## Where it is used || 用途 [2]
+- Level shifting by one V_{GS} between stages || 级间平移一个 V_{GS}
+- Driving low-impedance or capacitive loads || 驱动低阻或容性负载
+- Output stage and the NMOS-pass LDO || 输出级与 NMOS 功率管 LDO
++ High input impedance, low output impedance, fast || 高输入阻抗、低输出阻抗、速度快
+~ Costs a V_{GS} of swing; nonlinear through body effect || 损失一个 V_{GS} 摆幅、体效应带来非线性
+~ Can ring or oscillate with capacitive load || 容性负载下可能振铃甚至振荡
+@ yt _4pcOtBXjYE~Lecture 34: Common Gate and Common Drain (Source Follower) Amplifiers~Lecture video
+rel ldo the follower-type pass device || 跟随器型功率管
+rel sfcgfreq its peaking at high frequency || 高频尖峰
+ref razavi
+=== cg amp | Common gate | 共栅级
+> Signal enters at the low-impedance source and leaves at the high-impedance drain: a current buffer. || 信号从低阻的源极进、从高阻的漏极出：一个电流缓冲器。
+@ sch cg~Common gate~共栅放大器
+$ R_{in} ≈ \f{R_{D} + r_{o}}{1 + (g_{m}+g_{mb})r_{o}} ≈ \f{1}{g_{m}+g_{mb}} || Low only when the load R_{D} is small compared with r_{o}. || 仅当负载远小于 r_{o} 时才低。
+$ A_{v} ≈ (g_{m}+g_{mb})(R_{D} ∥ r_{o}) || Non-inverting. || 同相增益。
+## Why use it || 用处 [2]
+It has no Miller multiplication, so it is fast; it matches 50 Ω inputs in RF when g_{m} = 20 mS; and it carries current from one branch to another in folded and cascode circuits. || 无密勒放大，所以快；g_{m}=20 mS 时可匹配 50 Ω 射频输入；在折叠与级联结构中把电流从一条支路搬到另一条。
+@ yt -Gm7BskTC1A~Razavi Electronics 1, Lec 40, Common-Gate Stage~Behzad Razavi lectures
+rel cascode common source plus common gate || 共源加共栅
+rel lna the common-gate LNA || 共栅低噪放
+ref razavi
+=== cascode amp | The cascode | 共源共栅
+> Stack a common-gate device on a common-source device: the output resistance, and with it the gain, multiplies by another g_{m}r_{o}. || 在共源管上叠一个共栅管：输出电阻乃至增益再乘一个 g_{m}r_{o}。
+@ sch cascamp~Cascode amplifier~共源共栅放大器
+$ R_{out} ≈ (g_{m2}+g_{mb2})r_{o2}r_{o1} || The top device shields the bottom drain from output voltage changes. || 上管把下管漏极与输出电压变化隔离开。
+$ A_{v} ≈ −g_{m1}R_{out} || With an equally cascoded load, roughly −(g_{m}r_{o})^{2}/2. || 负载同样级联时约 −(g_{m}r_{o})^{2}/2。
+## Costs || 代价 [2]
+The output must stay above V_{ov1} + V_{ov2}; a cascoded load takes two more from the top. At 1 V supply this is often too much. || 输出必须高于 V_{ov1}+V_{ov2}，级联负载又从上方占去两个。在 1 V 电源下常常放不下。
++ Much higher gain, less Miller effect, better supply rejection || 增益高得多、密勒效应小、电源抑制更好
+~ Less swing, extra pole, needs a bias voltage || 摆幅减小、多一个极点、需偏置电压
+| Variant ^^ 变种 | Idea ^^ 思路 |
+| Telescopic ^^ 套筒式 | Stacked straight: most efficient, least swing ^^ 直接叠：效率最高、摆幅最小 |
+| Folded ^^ 折叠式 | Turn the current round with the opposite type ^^ 用相反型管子把电流折回 |
+| Regulated (gain-boosted) ^^ 增益自举 | A small amplifier drives the cascode gate ^^ 小放大器驱动共栅管栅极 |
+@ yt x9xt9ChSiow~Cascode Current Mirror Explained (with simulation)~Lecture video
+rel foldcasc the folded version || 折叠版本
+rel gainboost boosting the cascode || 提升级联增益
+ref razavi gray
+=== foldcasc amp | Folded cascode | 折叠共源共栅
+> Let the signal current turn a corner into a device of the opposite type, so input and output levels no longer stack. || 让信号电流“拐弯”进入相反类型的管子，输入输出电平不再层层相叠。
+@ sch foldstage~Folding a cascode~折叠级联结构
+## How it works || 原理 [2]
+A current source feeds a node shared by the input drain and the cascode source. When the input takes more current, the cascode gets less, and the change appears at the output. || 电流源向输入管漏极与共栅管源极的公共节点供电。输入管多取电流，共栅管就少得电流，变化出现在输出端。
++ Input and output common-mode levels can be chosen separately || 输入、输出共模可独立选择
++ Unity-gain feedback becomes easy || 容易接成单位增益反馈
+~ Roughly twice the current, more noise, lower pole at the folding node || 电流约翻倍、噪声更大、折叠节点极点更低
+rel folded the folded-cascode op amp || 折叠共源共栅运放
+ref razavi allen
+=== gmro amp | The Gm·Rout shortcut | Gm·Rout 速算法
+> Any linear amplifier can be solved in two separate, easy steps. || 任何线性放大器都可以拆成两个简单步骤求解。
+## The method || 方法 [2]
+1. Short the output to ground; the current that flows per volt of input is G_{m}. || 把输出交流短路到地，单位输入电压产生的电流就是 G_{m}。
+2. Set the input to zero; the resistance seen looking into the output is R_{out}. || 输入置零，从输出端看进去的电阻就是 R_{out}。
+3. Gain is −G_{m}R_{out}. || 增益 = −G_{m}R_{out}。
+$ A_{v} = −G_{m}R_{out} || This is Norton's theorem applied to amplifiers. || 即诺顿定理用于放大器。
+## Example: cascode || 例：共源共栅 [2]
+G_{m} ≈ g_{m1} because nearly all the signal current goes into the low-impedance source of the top device. R_{out} ≈ g_{m2}r_{o2}r_{o1}. Done. || 信号电流几乎全部流入上管低阻源极，故 G_{m}≈g_{m1}；R_{out}≈g_{m2}r_{o2}r_{o1}。完毕。
+! Remember it: it explains 5T OTA, folded cascode and every gain-boosted stage in one line each. || 记住它：五管 OTA、折叠级联、增益自举都能一行讲清。
+rel ota5 apply it to the OTA || 应用到 OTA
+rel csdeg the degenerated case || 源极反馈情形
+ref razavi gray
+
+=== diffwhy diff | Why differential? | 为什么用差分
+> Send the signal as a difference between two wires and everything that hits both wires equally disappears. || 用两根线之差传信号，同时打在两根线上的干扰就抵消了。
+@ diffnoise
+## The benefits || 好处 [1]
++ Rejects supply and substrate noise || 抑制电源与衬底噪声
++ Doubles the usable swing || 可用摆幅加倍
++ Cancels even-order distortion || 抵消偶次谐波失真
++ Simple biasing and direct coupling between stages || 偏置简单、可直接级间耦合
+~ About twice the area and power, and it needs common-mode control || 面积功耗约翻倍，且需要共模控制
+## Two words to keep apart || 两个要分清的量 [1]
+$ V_{id} = V_{in1} − V_{in2},   V_{icm} = \f{V_{in1} + V_{in2}}{2} || Differential carries the signal; common mode is what we reject. || 差模携带信号，共模是要抑制的部分。
+rel diffpair the circuit that does this || 实现它的电路
+rel fdiff fully differential amplifiers || 全差分放大器
+ref razavi
+=== diffpair diff | The differential pair: large signal | 差分对：大信号
+> A fixed tail current is shared between two transistors, and the input difference decides the split. || 固定的尾电流在两个管子间分配，由输入差值决定分法。
+@ sch diffpair~Differential pair~差分对
+@ dp
+$ ΔI_{D} = \f{1}{2}μC_{ox}\f{W}{L}ΔV_{in}√{\f{4I_{SS}}{μC_{ox}W/L} − ΔV_{in}^{2}} || Square-law result, valid until one side switches off. || 平方律结果，在一侧关断前成立。
+$ ΔV_{max} = √{\f{2I_{SS}}{μC_{ox}W/L}} = √{2}·V_{ov} || Beyond this all the current goes to one side. || 超过该值电流全部进入一侧。
+## Input common-mode range || 输入共模范围 [2]
+Low limit: V_{icm} ≥ V_{GS1} + V_{ov,tail}. High limit: V_{icm} ≤ V_{DD} − V_{load} + V_{TH}. || 下限：V_{icm}≥V_{GS1}+尾管过驱动；上限：V_{icm}≤V_{DD}−负载压降+V_{TH}。
+! Raising the overdrive widens the linear input range but lowers g_{m} for the same current. Comparators want the opposite of linear amplifiers here. || 增大过驱动会扩展线性输入范围，但同电流下 g_{m} 变小。比较器与线性放大器在此取向相反。
+@ yt G-YIMQwJqQA~MOS Differential Pair~Lecture video
+rel diffsmall small-signal behaviour || 小信号特性
+rel comparator the same pair used as a decision maker || 同一结构用于判决
+ref razavi gray
+=== diffsmall diff | Small signal and the half circuit | 小信号与半电路
+> For a symmetric circuit with an antisymmetric input, the tail node does not move, so analyse just one half. || 对称电路加反对称输入时尾节点不动，只分析一半即可。
+## Differential gain || 差模增益 [2]
+$ A_{dm} = −g_{m}(R_{D} ∥ r_{o}),   g_{m} = √{μC_{ox}\f{W}{L}I_{SS}} || Each side carries I_{SS}/2. || 每侧电流 I_{SS}/2。
+## Half-circuit method || 半电路法 [2]
+1. Check the circuit is symmetric. || 确认电路对称。
+2. Split the input into differential and common parts. || 把输入分成差模与共模。
+3. For differential: nodes on the symmetry line are AC ground. || 差模：对称轴上的节点交流接地。
+4. For common mode: the two halves act in parallel and the tail resistance is doubled per half. || 共模：两半并联，每半的尾电阻翻倍。
+! Arbitrary inputs are fine: superposition lets you add the two answers. || 任意输入都可以：用叠加原理把两部分相加。
+@ yt jZU0U5aaVdk~Fundamentals of the Differential Amplifier~Lecture video
+rel cmrr the common-mode half || 共模那一半
+ref razavi
+=== cmrr diff | Common-mode response and CMRR | 共模响应与 CMRR
+> A real tail source has finite resistance and real devices do not match, so a little common-mode signal leaks into the output. || 实际尾电流源电阻有限、器件不完全匹配，共模信号会漏一点到输出。
+$ A_{cm} ≈ −\f{R_{D}/2}{1/(2g_{m}) + R_{SS}} || Symmetric pair: both outputs move together. || 对称差分对：两端同向移动。
+$ A_{cm→dm} ≈ \f{Δg_{m}R_{D}}{1 + 2g_{m}R_{SS}} || Mismatch turns common mode into a false differential signal: the dangerous part. || 失配把共模转成假的差模信号，这才危险。
+$ CMRR = |\f{A_{dm}}{A_{cm→dm}}| ≈ \f{g_{m}}{Δg_{m}}(1 + 2g_{m}R_{SS}) || Improve with a cascoded or longer tail and careful matching. || 用级联或长沟尾管加精细匹配来改善。
+! CMRR falls at high frequency because the tail node capacitance shorts R_{SS}. || 高频下尾节点电容旁路 R_{SS}，CMRR 下降。
+@ yt y3lqdbv8Cac~Lecture 17: Input common mode range (ICMR) and CMRR in the diff amp~Lecture video
+@ yt tXPHC9OnC60~Differential Amplifier Common Mode Response with Mismatch~Analog & Mixed VLSI Design
+rel mismatch where the mismatch comes from || 失配从何而来
+rel psrr the supply version of the same problem || 电源版的同类问题
+ref razavi gray
+=== diffload diff | Loads for differential pairs | 差分对的负载
+> The load chooses the gain, the swing and how the output level is set. || 负载决定增益、摆幅和输出电平如何确定。
+@ sch difflo~Cross-coupled load for extra gain~交叉耦合负载提高增益
+| Load ^^ 负载 | Differential gain ^^ 差模增益 | Note ^^ 说明 |
+| Resistors ^^ 电阻 | g_{m}R_{D} | Fast, well-defined common mode ^^ 快、共模明确 |
+| Diode PMOS ^^ 二极管 PMOS | g_{mn}/g_{mp} | Low but stable ^^ 低而稳 |
+| Current sources ^^ 电流源 | g_{m}(r_{on}∥r_{op}) | Needs CMFB ^^ 需要共模反馈 |
+| Cascode sources ^^ 级联电流源 | g_{m}·g_{m}r_{o}^{2}/2 | High gain ^^ 高增益 |
+| Diode ∥ cross-coupled ^^ 二极管并交叉耦合 | g_{m1}/(g_{m3} − g_{m4}) | Negative resistance; too much gives hysteresis ^^ 负阻，过强则出现迟滞 |
+The cross-coupled pair makes a negative resistance −2/g_{m}. The same trick sustains LC oscillators and makes latches. || 交叉耦合对产生 −2/g_{m} 的负阻。同一招用于维持 LC 振荡和构成锁存器。
+rel latch regeneration || 正反馈再生
+rel lcvco negative resistance in oscillators || 振荡器中的负阻
+ref razavi
+=== gilbert diff | Gilbert cell: multiplying two signals | 吉尔伯特单元：信号相乘
+> Stack differential pairs so that one input steers the current whose size the other input controls. || 把差分对叠起来：一个输入控制电流大小，另一个输入决定它往哪边流。
+@ sch gilbert~Gilbert cell~吉尔伯特单元
+$ V_{out} ∝ V_{1} · V_{2} || For small inputs. With a large switching input it becomes a mixer that shifts frequencies. || 小信号下成立；当一路为大开关信号时即为搬移频率的混频器。
+## Uses || 用途 [2]
+- Variable-gain amplifiers || 可变增益放大器
+- Mixers in radio receivers and transmitters || 收发机混频器
+- Phase detectors and multipliers || 鉴相器与乘法器
+~ Three stacked levels need headroom || 三层堆叠需要电压余度
+@ yt 7nmmb0pqTU0~#223: Basics of the Gilbert Cell~Video
+@ yt 8qBpyJxSngo~Analog VLSI Design Lecture 35.1 and 35.2: Gilbert cell~Lecture video
+rel mixer the RF use || 射频应用
+ref gilbert razavirf
